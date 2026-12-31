@@ -1,14 +1,14 @@
-//  frameforge: a Big Picture shell and performance profiles for Madeira.
-//  Copyright (C) 2026 frameforge contributors. Based on Madeira, Copyright (C) Will Faust and contributors.
+//  Levada: a Big Picture shell and performance profiles for Madeira.
+//  Copyright (C) 2026 Levada contributors. Based on Madeira, Copyright (C) Will Faust and contributors.
 //  SPDX-License-Identifier: GPL-3.0-or-later (with the Madeira Converter Exception, see LICENSE-EXCEPTION.md)
 
-//  FFLibraryCore: the library's filter, sort and search, and the home shelves. Foundation only,
+//  LVLibraryCore: the library's filter, sort and search, and the home shelves. Foundation only,
 //  so tests/ compiles and runs it on Linux.
 
 import Foundation
 
 /// One game of the library: installed (from any store) or owned on Steam and not installed.
-struct FFCard: Identifiable, Equatable {
+struct LVCard: Identifiable, Equatable {
     /// "steam:<app id>" for a Steam game, the same id Madeira's own library and pins use.
     let id: String
     var title: String
@@ -20,24 +20,24 @@ struct FFCard: Identifiable, Equatable {
     var bytes: UInt64?
 }
 
-enum FFFilter: String, CaseIterable, Identifiable {
+enum LVFilter: String, CaseIterable, Identifiable {
     case all, installed, notInstalled, favorites
     var id: String { rawValue }
 }
 
-enum FFSort: String, CaseIterable, Identifiable {
+enum LVSort: String, CaseIterable, Identifiable {
     case recent, name, playtime, size
     var id: String { rawValue }
 }
 
-enum FFLibrary {
+enum LVLibrary {
     /// Installed games first by the caller, then the account's other games: one card a game.
-    static func merge(installed: [FFCard], owned: [FFCard]) -> [FFCard] {
+    static func merge(installed: [LVCard], owned: [LVCard]) -> [LVCard] {
         var seen = Set<String>()
         return (installed + owned).filter { seen.insert($0.id).inserted }
     }
 
-    static func query(_ cards: [FFCard], filter: FFFilter, sort: FFSort, search: String, favorites: Set<String>) -> [FFCard] {
+    static func query(_ cards: [LVCard], filter: LVFilter, sort: LVSort, search: String, favorites: Set<String>) -> [LVCard] {
         let words = fold(search).split(separator: " ").map(String.init)
         let kept = cards.filter { card in
             switch filter {
@@ -64,7 +64,7 @@ enum FFLibrary {
         }
     }
 
-    static func byName(_ a: FFCard, _ b: FFCard) -> Bool {
+    static func byName(_ a: LVCard, _ b: LVCard) -> Bool {
         let order = a.title.localizedStandardCompare(b.title)
         return order == .orderedSame ? a.id < b.id : order == .orderedAscending
     }

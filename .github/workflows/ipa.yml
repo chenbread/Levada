@@ -1,6 +1,6 @@
-# Builds frameforge.ipa from source. Start it by hand: Actions > Build IPA > Run workflow. The first run takes hours;
+# Builds levada.ipa from source. Start it by hand: Actions > Build IPA > Run workflow. The first run takes hours;
 # later runs reuse its caches. Adapted from Madeira's own build.yml (GPL-3.0-or-later, Will Faust and contributors):
-# every job checks out the pinned Madeira, and the app job applies frameforge to it.
+# every job checks out the pinned Madeira, and the app job applies Levada to it.
 name: Build IPA
 on:
   workflow_dispatch:
@@ -376,17 +376,17 @@ jobs:
           merge-multiple: true
       - uses: actions/checkout@v4
         with:
-          path: frameforge
-      - name: Apply frameforge
-        run: python3 frameforge/scripts/apply.py . ${{ inputs.swift_optimized && '--swift-optimized' || '' }}
+          path: levada
+      - name: Apply Levada
+        run: python3 levada/scripts/apply.py . ${{ inputs.swift_optimized && '--swift-optimized' || '' }}
       - name: Build IPA
         run: |
           tools/build-ipa.sh
-          mv dist/Madeira.ipa dist/frameforge.ipa
+          mv dist/Madeira.ipa dist/levada.ipa
       - uses: actions/upload-artifact@v4
         with:
-          name: frameforge-ipa
-          path: dist/frameforge.ipa
+          name: levada-ipa
+          path: dist/levada.ipa
           if-no-files-found: error
           overwrite: true
           compression-level: 0

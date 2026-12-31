@@ -1,6 +1,8 @@
-# frameforge
+# Levada
 
-在 iPad 上玩你自己的 Steam 遊戲。frameforge 是 [Madeira](https://github.com/willfaust/madeira) 的改版：遊戲仍由 Madeira 的 Wine、FEX、DXMT 執行，frameforge 加上 Big Picture 全螢幕介面、依晶片調整的效能模式，以及當機後自動退回的保護。
+*Levada 是馬德拉島（Madeira）上的引水道。*
+
+在 iPad 上玩你自己的 Steam 遊戲。Levada 是 [Madeira](https://github.com/willfaust/madeira) 的改版：遊戲仍由 Madeira 的 Wine、FEX、DXMT 執行，Levada 加上 Big Picture 全螢幕介面、依晶片調整的效能模式，以及當機後自動退回的保護。
 
 **目前狀態：尚未在真實 iPad 上執行過，也沒有任何效能實測數字。** 已驗證的只有：核心邏輯測試、改版能完整套用到指定版本的 Madeira，整個 App 的 Swift 程式碼對 iOS SDK 的型別檢查，以及介面在 iPad 模擬器上用假資料顯示正常（見 Actions 的 Check）。
 
@@ -14,10 +16,10 @@
 |---|---|
 | Steam 登入（QR Code，或密碼加 Steam Guard）、已購遊戲清單、下載、雲端存檔 | Madeira。使用 Valve 自己的用戶端元件做授權檢查，不繞過 DRM |
 | 執行 Windows 遊戲、觸控按鍵、手把、鍵盤滑鼠 | Madeira |
-| Big Picture 首頁：主視覺、最近玩過、收藏、可安裝的遊戲，觸控與手把都能操作 | frameforge |
-| 遊戲庫：已安裝／未安裝／收藏篩選、排序、搜尋（含中文與全形字） | frameforge |
+| Big Picture 首頁：主視覺、最近玩過、收藏、可安裝的遊戲，觸控與手把都能操作 | Levada |
+| 遊戲庫：已安裝／未安裝／收藏篩選、排序、搜尋（含中文與全形字） | Levada |
 | Steam 官方 Big Picture（Valve 自己的介面，在 Windows 桌面裡執行） | Madeira，首頁最下方有按鈕 |
-| 效能模式、引擎切換、當機保護 | frameforge |
+| 效能模式、引擎切換、當機保護 | Levada |
 | 繁體中文（整個 App 共 1500 多條） | 由 Madeira 的簡體中文轉換，再調整成台灣用語 |
 
 ### 效能模式
@@ -31,7 +33,7 @@
 | 畫質 | 1720×1200，40 FPS | 1824×1272，60 FPS | 1824×1272，60 FPS | 2304×1608，60 FPS |
 | 省電 | 1144×800，MetalFX 2×，30 FPS | 1144×800，MetalFX 2×，30 FPS | 1144×800，MetalFX 2×，30 FPS | 1144×800，MetalFX 2×，30 FPS |
 
-這些是依晶片世代給的起始值，不是實測結果。M1 也能用，但 frameforge 針對 M2 以上調校。
+這些是依晶片世代給的起始值，不是實測結果。M1 也能用，但 Levada 針對 M2 以上調校。
 
 ### 引擎
 
@@ -49,16 +51,16 @@
 
 ## 建置
 
-**GitHub Actions：** Actions → Build IPA → Run workflow。完成後在該次執行的 Artifacts 下載 `frameforge-ipa`。第一次需要數小時。
+**GitHub Actions：** Actions → Build IPA → Run workflow。完成後在該次執行的 Artifacts 下載 `levada-ipa`。第一次需要數小時。
 
 **自己的 Mac**（Xcode 26.6 以上、Homebrew）：
 
 ```sh
-scripts/build-ipa.sh                     # 產生 dist/frameforge.ipa
+scripts/build-ipa.sh                     # 產生 dist/levada.ipa
 scripts/build-ipa.sh --swift-optimized   # App 的 Swift 改用 -O 編譯
 ```
 
-Madeira 官方只發行 Debug 組態，因為 Release 組態曾讓遊戲當機。frameforge 預設只最佳化解壓縮用的 C 檔案；`--swift-optimized` 能讓介面與下載更快，但沒有在裝置上試過，所以要自己開啟。
+Madeira 官方只發行 Debug 組態，因為 Release 組態曾讓遊戲當機。Levada 預設只最佳化解壓縮用的 C 檔案；`--swift-optimized` 能讓介面與下載更快，但沒有在裝置上試過，所以要自己開啟。
 
 ## 限制
 
@@ -71,7 +73,7 @@ Madeira 官方只發行 Debug 組態，因為 Release 組態曾讓遊戲當機�
 
 ```
 upstream.env          使用的 Madeira 版本
-overlay/FrameForge/   新增的 Swift 程式
+overlay/Levada/   新增的 Swift 程式
 scripts/apply.py      把改動套用到 Madeira（找不到對應位置就停止，不會只改一半）
 localization/         字串
 tests/                測試：run.sh、check-apply.py；preview/ 在模擬器顯示介面

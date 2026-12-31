@@ -1,8 +1,8 @@
-//  frameforge: a Big Picture shell and performance profiles for Madeira.
-//  Copyright (C) 2026 frameforge contributors. Based on Madeira, Copyright (C) Will Faust and contributors.
+//  Levada: a Big Picture shell and performance profiles for Madeira.
+//  Copyright (C) 2026 Levada contributors. Based on Madeira, Copyright (C) Will Faust and contributors.
 //  SPDX-License-Identifier: GPL-3.0-or-later (with the Madeira Converter Exception, see LICENSE-EXCEPTION.md)
 
-//  FFRuntime: ties the pure logic (FFPerformanceCore, FFLibraryCore) to Madeira: this device, the
+//  LVRuntime: ties the pure logic (LVPerformanceCore, LVLibraryCore) to Madeira: this device, the
 //  launch, the guard's memory, and the list of games the shell draws.
 
 import Combine
@@ -10,60 +10,60 @@ import Metal
 import SwiftUI
 import UIKit
 
-enum FFSettings {
-    static let shellKey = "frameforge.shell"
-    static let engineKey = "frameforge.engine"
-    static let guardKey = "frameforge.guard"
-    static let sortKey = "frameforge.sort"
+enum LVSettings {
+    static let shellKey = "levada.shell"
+    static let engineKey = "levada.engine"
+    static let guardKey = "levada.guard"
+    static let sortKey = "levada.sort"
 
     /// The shell is laid out for an iPad. An iPhone keeps Madeira's own pages.
     @MainActor static var shellAvailable: Bool { UIDevice.current.userInterfaceIdiom == .pad }
-    static var engine: FFEngine {
-        UserDefaults.standard.string(forKey: engineKey).flatMap(FFEngine.init(rawValue:)) ?? .stable
+    static var engine: LVEngine {
+        UserDefaults.standard.string(forKey: engineKey).flatMap(LVEngine.init(rawValue:)) ?? .stable
     }
 }
 
-extension FFDevice {
-    private static let chipNow = FFChip.detect(gpu: MTLCreateSystemDefaultDevice()?.name, model: DeviceDiagnostics.machine())
+extension LVDevice {
+    private static let chipNow = LVChip.detect(gpu: MTLCreateSystemDefaultDevice()?.name, model: DeviceDiagnostics.machine())
     private static let memoryNow = Int((Double(ProcessInfo.processInfo.physicalMemory) / 1_073_741_824).rounded(.up))
 
-    @MainActor static var current: FFDevice {
+    @MainActor static var current: LVDevice {
         let pixels = ResolutionChoices.screen.pixels
-        return FFDevice(chip: chipNow, memoryGB: memoryNow, maxHz: ProMotionIntent.panelMaxFPS,
+        return LVDevice(chip: chipNow, memoryGB: memoryNow, maxHz: ProMotionIntent.panelMaxFPS,
                         width: Int(pixels.width), height: Int(pixels.height))
     }
 }
 
 /// The hooks Madeira calls (patches/): the lines of a launch, and how a run ended.
 /// Called from the launch worker and from the log's queue, so everything here is locked.
-enum FFLaunch {
+enum LVLaunch {
     private static let lock = NSLock()
 
-    static var guardState: FFGuard {
+    static var guardState: LVGuard {
         lock.lock(); defer { lock.unlock() }
-        return FFGuard.read(UserDefaults.standard.data(forKey: FFSettings.guardKey))
+        return LVGuard.read(UserDefaults.standard.data(forKey: LVSettings.guardKey))
     }
     @discardableResult
-    private static func change<T>(_ work: (inout FFGuard) -> T) -> T {
+    private static func change<T>(_ work: (inout LVGuard) -> T) -> T {
         lock.lock(); defer { lock.unlock() }
-        var state = FFGuard.read(UserDefaults.standard.data(forKey: FFSettings.guardKey))
+        var state = LVGuard.read(UserDefaults.standard.data(forKey: LVSettings.guardKey))
         let out = work(&state)
-        UserDefaults.standard.set(state.data, forKey: FFSettings.guardKey)
+        UserDefaults.standard.set(state.data, forKey: LVSettings.guardKey)
         return out
     }
 
     /// LibraryEntry.applyEnvironment: what goes to MadeiraConfig.applyGame in place of the entry's own text.
     static func text(for entry: LibraryEntry) -> String? {
         let own = entry.gameConfigText
-        let wanted = FFSettings.engine
+        let wanted = LVSettings.engine
         let path = entry.windowsPath
-        let engine = change { state -> FFEngine in
+        let engine = change { state -> LVEngine in
             let engine = state.engine(for: path, wanted: wanted)
             state.launched(path, with: engine)
             return engine
         }
-        LogStore.shared.log("[frameforge] engine=\(engine.rawValue)" + (engine == wanted ? "" : " (wanted \(wanted.rawValue): it stopped with it before)"))
-        return FFLaunchText.join(engine: engine, own: own, global: MadeiraConfig.all(),
+        LogStore.shared.log("[Levada] engine=\(engine.rawValue)" + (engine == wanted ? "" : " (wanted \(wanted.rawValue): it stopped with it before)"))
+        return LVLaunchText.join(engine: engine, own: own, global: MadeiraConfig.all(),
                                  file: MadeiraConfig.parse(GameProfile(windowsPath: path).text))
     }
 
@@ -71,23 +71,23 @@ enum FFLaunch {
     static func ended(_ windowsPath: String?, title: String, bad: Bool) {
         guard let windowsPath, !windowsPath.isEmpty else { return }
         if change({ $0.ended(windowsPath, bad: bad) }) {
-            LogStore.shared.log("[frameforge] \(title) stopped by itself with Turbo on: it starts with Stable from now on")
+            LogStore.shared.log("[Levada] \(title) stopped by itself with Turbo on: it starts with Stable from now on")
         }
     }
 
     static func forgive(_ windowsPath: String) { change { $0.forgive(windowsPath) } }
 }
 
-@MainActor enum FFProfiles {
+@MainActor enum LVProfiles {
     /// Wine Linux and the desktop have no Direct3D path these settings reach.
     static func available(for entry: LibraryEntry) -> Bool { entry.desktop != true && entry.bigPicture != true && !entry.runsOnWineLinux }
 
-    static func mode(of entry: LibraryEntry) -> FFMode? {
-        FFPlanner.mode(resolution: ResolutionChoices.resolve(entry.resolution), metalFX: entry.metalFXUpscale, fpsMode: entry.fpsMode, on: .current)
+    static func mode(of entry: LibraryEntry) -> LVMode? {
+        LVPlanner.mode(resolution: ResolutionChoices.resolve(entry.resolution), metalFX: entry.metalFXUpscale, fpsMode: entry.fpsMode, on: .current)
     }
 
-    static func apply(_ mode: FFMode, to entry: LibraryEntry) {
-        let plan = FFPlanner.plan(mode, on: .current)
+    static func apply(_ mode: LVMode, to entry: LibraryEntry) {
+        let plan = LVPlanner.plan(mode, on: .current)
         let model = LibraryModel.shared
         func stored() -> LibraryEntry? {
             model.entries.first { $0.id == entry.id || (entry.steamAppID != nil && $0.steamAppID == entry.steamAppID) }
@@ -103,11 +103,11 @@ enum FFLaunch {
         // A game's first save also takes Madeira's recommended fields for it (GameRecommendations.prepare). The player just
         // picked a mode, so those three are set again.
         if let now = stored(), Self.mode(of: now) != mode { model.save(put(now)) }
-        LogStore.shared.log("[frameforge] \(entry.title): \(mode.rawValue) = \(plan.resolution) x\(plan.metalFX ?? 1) \(plan.fps) fps")
+        LogStore.shared.log("[Levada] \(entry.title): \(mode.rawValue) = \(plan.resolution) x\(plan.metalFX ?? 1) \(plan.fps) fps")
     }
 }
 
-extension FFMode {
+extension LVMode {
     var title: String {
         switch self {
         case .smooth: return L("Smooth")
@@ -126,14 +126,14 @@ extension FFMode {
     }
 }
 
-extension FFPlan {
+extension LVPlan {
     /// "1152 × 800 → 2304 × 1600 · 60 FPS"
     var summary: String {
         "\(width) × \(height)" + (metalFX == nil ? "" : " → \(outputWidth) × \(outputHeight)") + " · \(fps) FPS"
     }
 }
 
-extension FFEngine {
+extension LVEngine {
     var title: String {
         switch self {
         case .original: return L("Madeira original")
@@ -144,9 +144,9 @@ extension FFEngine {
 }
 
 /// The games the shell draws: every store's installed games and the Steam account's other ones.
-@MainActor final class FFGames: ObservableObject {
-    static let shared = FFGames()
-    @Published private(set) var cards: [FFCard] = []
+@MainActor final class LVGames: ObservableObject {
+    static let shared = LVGames()
+    @Published private(set) var cards: [LVCard] = []
     /// Installed games by card id.
     private(set) var ready: [String: LibraryReadyGame] = [:]
     private var bag = Set<AnyCancellable>()
@@ -175,30 +175,30 @@ extension FFEngine {
         let owned = SteamOwnedLibrary.enabled ? steam.listed : []
         let sizes = Dictionary(owned.map { ($0.id, $0.installBytes) }, uniquingKeysWith: { first, _ in first })
         let installed = all.map { game in
-            FFCard(id: game.id, title: game.entry.title, steamID: game.entry.steamAppID, installed: true, played: game.played,
+            LVCard(id: game.id, title: game.entry.title, steamID: game.entry.steamAppID, installed: true, played: game.played,
                    minutes: game.entry.steamAppID.flatMap { steam.playtime[$0]?.minutes } ?? 0,
                    bytes: game.entry.steamAppID.flatMap { sizes[$0] ?? nil })
         }
-        let others = owned.map { game -> FFCard in
+        let others = owned.map { game -> LVCard in
             let time = steam.playtime[game.id]
-            return FFCard(id: "steam:\(game.id)", title: game.name, steamID: game.id, installed: false,
+            return LVCard(id: "steam:\(game.id)", title: game.name, steamID: game.id, installed: false,
                           played: time.flatMap { $0.lastPlayed > 0 ? Date(timeIntervalSince1970: TimeInterval($0.lastPlayed)) : nil },
                           minutes: time?.minutes ?? 0, bytes: game.installBytes)
         }
-        let next = FFLibrary.merge(installed: installed, owned: others)
+        let next = LVLibrary.merge(installed: installed, owned: others)
         if next != cards { cards = next } else { objectWillChange.send() }
     }
 }
 
 /// Which page of the shell is open; kept while other tabs show.
-@MainActor final class FFShellModel: ObservableObject {
-    static let shared = FFShellModel()
+@MainActor final class LVShellModel: ObservableObject {
+    static let shared = LVShellModel()
     enum Page: Hashable { case home, library }
     @Published var page: Page = .home
 
     /// The controller's B with nothing over the shell (LibraryView's rootBack).
     static func back() {
-        guard FFSettings.shellAvailable, UserDefaults.standard.object(forKey: FFSettings.shellKey) as? Bool ?? true else { return }
+        guard LVSettings.shellAvailable, UserDefaults.standard.object(forKey: LVSettings.shellKey) as? Bool ?? true else { return }
         if shared.page != .home { shared.page = .home }
     }
 }

@@ -1,11 +1,11 @@
 // Stand-ins for the parts of Madeira the shell uses, with made-up games and drawn art, so tests/preview/run.sh
-// can show the real FFShell in an iPad simulator, where Madeira itself (JIT, Wine) cannot run. Never in the app.
+// can show the real LVShell in an iPad simulator, where Madeira itself (JIT, Wine) cannot run. Never in the app.
 import Combine
 import SwiftUI
 import UIKit
 
 func L(_ text: String) -> String { Bundle.main.localizedString(forKey: text, value: text, table: "Localizable") }
-let scene = ProcessInfo.processInfo.environment["FF_SCENE"] ?? "home"
+let scene = ProcessInfo.processInfo.environment["LV_SCENE"] ?? "home"
 
 enum DeviceDiagnostics { static func machine() -> String { "iPad14,5" } }
 enum ProMotionIntent { static let panelMaxFPS = 120 }
@@ -149,11 +149,11 @@ private struct InsetKey: EnvironmentKey { static let defaultValue: CGFloat = 0 }
 extension EnvironmentValues { var newLookHintsInset: CGFloat { get { self[InsetKey.self] } set { self[InsetKey.self] = newValue } } }
 
 @main struct PreviewApp: App {
-    init() { if scene == "library" { FFShellModel.shared.page = .library } }
+    init() { if scene == "library" { LVShellModel.shared.page = .library } }
     var body: some Scene {
         WindowGroup {
-            if scene == "performance" { FFPerformanceView() } else {
-                TabView { NavigationStack { FFShell(enableJIT: {}, open: { _ in }, play: { _ in }, refresh: nil) }.tabItem { Text("Library") } }
+            if scene == "performance" { LVPerformanceView() } else {
+                TabView { NavigationStack { LVShell(enableJIT: {}, open: { _ in }, play: { _ in }, refresh: nil) }.tabItem { Text("Library") } }
             }
         }
     }

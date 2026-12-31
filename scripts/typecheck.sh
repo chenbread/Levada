@@ -23,7 +23,7 @@ for build in phase["files"]:
         print(json.dumps(path))
 PY
 echo "$(wc -l < "$OUT/sources") Swift sources"
-NEW=(); [[ "$(xcrun --sdk iphoneos --show-sdk-version)" == 27* ]] && NEW=(-D FRAMEFORGE_SDK_27)   # as the project does
+NEW=(); [[ "$(xcrun --sdk iphoneos --show-sdk-version)" == 27* ]] && NEW=(-D LEVADA_SDK_27)   # as the project does
 xcrun swiftc -typecheck -sdk "$SDK" -target arm64-apple-ios18.0 -swift-version 5 -D DEBUG ${NEW[@]+"${NEW[@]}"} -suppress-warnings \
   -module-name Madeira -import-objc-header "$APP/Madeira/Madeira-Bridging-Header.h" -I "$APP/Madeira" "@$OUT/sources"
 for f in SwiftItch/itch_7z.c CabinetReader.c SwiftSteam/chunk_zip.c SwiftSteam/lzma_shim.c SwiftSteam/zstd_shim.c \

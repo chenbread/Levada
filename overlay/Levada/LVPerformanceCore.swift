@@ -1,14 +1,14 @@
-//  frameforge: a Big Picture shell and performance profiles for Madeira.
-//  Copyright (C) 2026 frameforge contributors. Based on Madeira, Copyright (C) Will Faust and contributors.
+//  Levada: a Big Picture shell and performance profiles for Madeira.
+//  Copyright (C) 2026 Levada contributors. Based on Madeira, Copyright (C) Will Faust and contributors.
 //  SPDX-License-Identifier: GPL-3.0-or-later (with the Madeira Converter Exception, see LICENSE-EXCEPTION.md)
 
-//  FFPerformanceCore: which chip this is, what a performance mode means on it, and which engine
+//  LVPerformanceCore: which chip this is, what a performance mode means on it, and which engine
 //  switches a launch gets. Foundation only, so tests/ compiles and runs it on Linux.
 
 import Foundation
 
 /// The chip, as far as the profiles need it.
-enum FFChip: Equatable {
+enum LVChip: Equatable {
     /// Apple M-series, by generation (M2 = 2).
     case m(Int)
     /// An A-series chip, or one this version cannot name.
@@ -24,7 +24,7 @@ enum FFChip: Equatable {
 
     /// `gpu`: MTLDevice.name ("Apple M2 GPU"), which names chips newer than this file.
     /// `model`: hw.machine ("iPad14,5"), for when Metal says something else.
-    static func detect(gpu: String?, model: String) -> FFChip {
+    static func detect(gpu: String?, model: String) -> LVChip {
         if let gpu {
             let words = gpu.split(separator: " ").map(String.init)
             for word in words where word.count >= 2 && word.first == "M" {
@@ -51,8 +51,8 @@ enum FFChip: Equatable {
 }
 
 /// What the profiles are worked out from.
-struct FFDevice: Equatable {
-    var chip: FFChip
+struct LVDevice: Equatable {
+    var chip: LVChip
     /// Installed memory in GB, rounded.
     var memoryGB: Int
     /// The panel's highest refresh rate.
@@ -61,18 +61,18 @@ struct FFDevice: Equatable {
     var width: Int
     var height: Int
 
-    /// M2 and later is what frameforge is tuned for.
+    /// M2 and later is what Levada is tuned for.
     var supported: Bool { chip.generation >= 2 }
 }
 
 /// A one-tap performance mode.
-enum FFMode: String, CaseIterable, Codable, Identifiable {
+enum LVMode: String, CaseIterable, Codable, Identifiable {
     case smooth, balanced, quality, battery
     var id: String { rawValue }
 }
 
 /// What a mode sets on a game: the three fields of its library entry.
-struct FFPlan: Equatable {
+struct LVPlan: Equatable {
     var width: Int
     var height: Int
     /// 1.5 or 2, nil for off (the only factors Madeira's MetalFX path takes).
@@ -86,10 +86,10 @@ struct FFPlan: Equatable {
     var fps: Int { fpsMode == 3 ? 30 : fpsMode == 4 ? 40 : 60 }
 }
 
-enum FFPlanner {
+enum LVPlanner {
     /// The pixels a game draws, before MetalFX. Starting points by GPU generation, not measurements:
     /// the same sizes the player finds in Madeira's own resolution menu, in the screen's shape.
-    static func budget(_ mode: FFMode, generation: Int, memoryGB: Int) -> Int {
+    static func budget(_ mode: LVMode, generation: Int, memoryGB: Int) -> Int {
         let p540 = 944 * 656, p720 = 1280 * 720, p900 = 1600 * 900, p1080 = 1920 * 1080, p1200 = 1920 * 1200, p1440 = 2560 * 1440
         let sizes: (smooth: Int, balanced: Int, quality: Int)
         switch generation {
@@ -109,7 +109,7 @@ enum FFPlanner {
         return memoryGB < 12 ? min(wanted, p1200) : wanted
     }
 
-    static func plan(_ mode: FFMode, on device: FFDevice) -> FFPlan {
+    static func plan(_ mode: LVMode, on device: LVDevice) -> LVPlan {
         // Never more than the panel has: an iPad mini or 11-inch screen is smaller than 1440p's pixels.
         let wanted = budget(mode, generation: device.chip.generation, memoryGB: device.memoryGB)
         let panel = device.width * device.height
@@ -125,7 +125,7 @@ enum FFPlanner {
         case .quality: fps = device.chip.generation < 4 && device.maxHz >= 120 ? 4 : 1
         case .battery: fps = 3
         }
-        return FFPlan(width: size.width, height: size.height, metalFX: factor, fpsMode: fps)
+        return LVPlan(width: size.width, height: size.height, metalFX: factor, fpsMode: fps)
     }
 
     /// The screen's shape at about `pixels`, both sides multiples of 8 and inside what Madeira accepts
@@ -139,8 +139,8 @@ enum FFPlanner {
     }
 
     /// The mode a game's own settings amount to, or nil when they are the player's own mix.
-    static func mode(resolution: String, metalFX: Double?, fpsMode: Int, on device: FFDevice) -> FFMode? {
-        FFMode.allCases.first {
+    static func mode(resolution: String, metalFX: Double?, fpsMode: Int, on device: LVDevice) -> LVMode? {
+        LVMode.allCases.first {
             let plan = plan($0, on: device)
             return plan.resolution == resolution && plan.metalFX == metalFX && plan.fpsMode == fpsMode
         }
@@ -148,7 +148,7 @@ enum FFPlanner {
 }
 
 /// How many of Madeira's optional engine switches a launch gets.
-enum FFEngine: String, CaseIterable, Codable, Identifiable {
+enum LVEngine: String, CaseIterable, Codable, Identifiable {
     /// Madeira exactly as its authors ship it.
     case original
     /// Only the switch that moves housekeeping threads off the performance cores.
@@ -162,7 +162,7 @@ enum FFEngine: String, CaseIterable, Codable, Identifiable {
         switch self {
         case .original: return []
         case .stable: return [("env.MADEIRA_ECO_NATIVE", "1")]
-        case .turbo: return FFEngine.stable.lines + [
+        case .turbo: return LVEngine.stable.lines + [
             ("env.MADEIRA_FEX_APPLE_FEATURES", "1"),   // CSSC / FRINTTS where the CPU has them
             ("env.MADEIRA_FEX_FAST_LOCKS", "1"),       // uncontended critical sections stay in translated code
             ("env.MADEIRA_EMU_RET_FASTPATH", "1"),
@@ -172,7 +172,7 @@ enum FFEngine: String, CaseIterable, Codable, Identifiable {
     }
 
     /// The lines to put before the game's own. A key the player (or a Madeira recommendation) already
-    /// sets, for this game or in madeira.cfg, is left out: frameforge never overrides a choice.
+    /// sets, for this game or in madeira.cfg, is left out: Levada never overrides a choice.
     func lines(without taken: Set<String>) -> [String] {
         // MADEIRA_CS_X64 does the fast locks' job another way, and Madeira takes only one of the two.
         let taken = taken.contains("env.MADEIRA_CS_X64") ? taken.union(["env.MADEIRA_FEX_FAST_LOCKS"]) : taken
@@ -181,10 +181,10 @@ enum FFEngine: String, CaseIterable, Codable, Identifiable {
 }
 
 /// Remembers which games stopped with Turbo on, and keeps Turbo from them.
-struct FFGuard: Codable, Equatable {
+struct LVGuard: Codable, Equatable {
     struct Record: Codable, Equatable {
         /// The engine the last launch really used.
-        var engine: FFEngine
+        var engine: LVEngine
         /// Set when a Turbo run stopped by itself: this game launches with `stable` until the player tries again.
         var demoted: Date?
         /// Turbo runs in a row that ended well.
@@ -196,12 +196,12 @@ struct FFGuard: Codable, Equatable {
     static func key(_ path: String) -> String { path.lowercased() }
 
     /// The engine a launch gets.
-    func engine(for path: String, wanted: FFEngine) -> FFEngine {
+    func engine(for path: String, wanted: LVEngine) -> LVEngine {
         guard wanted == .turbo, games[Self.key(path)]?.demoted != nil else { return wanted }
         return .stable
     }
 
-    mutating func launched(_ path: String, with engine: FFEngine) {
+    mutating func launched(_ path: String, with engine: LVEngine) {
         var record = games[Self.key(path)] ?? Record(engine: engine)
         record.engine = engine
         games[Self.key(path)] = record
@@ -229,15 +229,15 @@ struct FFGuard: Codable, Equatable {
     var demotedPaths: [String] { games.filter { $0.value.demoted != nil }.keys.sorted() }
 
     /// The stored text, or an empty guard when it cannot be read.
-    static func read(_ data: Data?) -> FFGuard { data.flatMap { try? JSONDecoder().decode(FFGuard.self, from: $0) } ?? FFGuard() }
+    static func read(_ data: Data?) -> LVGuard { data.flatMap { try? JSONDecoder().decode(LVGuard.self, from: $0) } ?? LVGuard() }
     var data: Data? { try? JSONEncoder().encode(self) }
 }
 
 /// Puts a launch's lines together for MadeiraConfig.applyGame, where the last line of a key wins.
-enum FFLaunchText {
+enum LVLaunchText {
     /// - own: the entry's own text (LibraryEntry.gameConfigText).
     /// - global: madeira.cfg. - file: the game's own settings file (GameProfile).
-    static func join(engine: FFEngine, own: String?, global: [String: String], file: [String: String]) -> String? {
+    static func join(engine: LVEngine, own: String?, global: [String: String], file: [String: String]) -> String? {
         let taken = Set(MadeiraConfig.parse(own ?? "").keys).union(global.keys).union(file.keys)
         let lines = engine.lines(without: taken)
         guard !lines.isEmpty else { return own }

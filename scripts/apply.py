@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Turns a clean checkout of the pinned Madeira into frameforge.
+"""Turns a clean checkout of the pinned Madeira into Levada.
 
     scripts/apply.py [Madeira checkout, default build/madeira] [--swift-optimized] [--bundle-id ID]
 
-Copies overlay/ into the app, registers the new files in the Xcode project, puts frameforge's hooks into
+Copies overlay/ into the app, registers the new files in the Xcode project, puts Levada's hooks into
 Madeira's sources, and adds the strings. Every edit names the text it replaces and that text must stand
 there exactly once; otherwise nothing is written. Running it again starts from the clean files, so the result is the same.
 """
@@ -19,37 +19,37 @@ EDITS = [
      "    @ObservedObject private var ready = NewLookGames.shared\n    @Environment(\\.scenePhase) private var scenePhase\n\n    var body: some View {\n"
      "        if FluxLook.allowed, consoleLook, !ready.all.isEmpty {\n",
      "    @ObservedObject private var ready = NewLookGames.shared\n    @Environment(\\.scenePhase) private var scenePhase\n"
-     "    @AppStorage(FFSettings.shellKey) private var bigPictureShell = true   // (frameforge) FFShell.swift\n\n    var body: some View {\n"
-     "        if FFSettings.shellAvailable, bigPictureShell {\n"
-     "            FFShell(enableJIT: enableJIT, open: open, play: play, refresh: refresh, top: top, add: add, tab: tab)\n"
+     "    @AppStorage(LVSettings.shellKey) private var bigPictureShell = true   // (Levada) LVShell.swift\n\n    var body: some View {\n"
+     "        if LVSettings.shellAvailable, bigPictureShell {\n"
+     "            LVShell(enableJIT: enableJIT, open: open, play: play, refresh: refresh, top: top, add: add, tab: tab)\n"
      "                .navigationTitle(title)\n"
      "        } else if FluxLook.allowed, consoleLook, !ready.all.isEmpty {\n"),
     (APP + "Library.swift", "the launch's lines",
      "            let pairs = try MadeiraConfig.applyGame(gameConfigText)\n",
-     "            let pairs = try MadeiraConfig.applyGame(FFLaunch.text(for: self))   // (frameforge) the engine's lines, then this game's own\n"),
+     "            let pairs = try MadeiraConfig.applyGame(LVLaunch.text(for: self))   // (Levada) the engine's lines, then this game's own\n"),
     (APP + "Library.swift", "the controller's B on the shell",
      "                else if lookTab == .library, LibraryHome.on, LibraryHomeModel.shared.section != .home { LibraryHomeModel.shared.section = .home }\n",
      "                else if lookTab == .library, LibraryHome.on, LibraryHomeModel.shared.section != .home { LibraryHomeModel.shared.section = .home }\n"
-     "                else if lookTab == .library { FFShellModel.back() }   // (frameforge)\n"),
+     "                else if lookTab == .library { LVShellModel.back() }   // (Levada)\n"),
     (APP + "AutoTune.swift", "how a run ended",
      "ending: AutoTuneCore.Ending) {\n        guard enabled, let windowsPath, !windowsPath.isEmpty, let url = logURL else { return }\n",
-     "ending: AutoTuneCore.Ending) {\n        FFLaunch.ended(windowsPath, title: title, bad: ending != .played)   // (frameforge) with fixes off too\n"
+     "ending: AutoTuneCore.Ending) {\n        LVLaunch.ended(windowsPath, title: title, bad: ending != .played)   // (Levada) with fixes off too\n"
      "        guard enabled, let windowsPath, !windowsPath.isEmpty, let url = logURL else { return }\n"),
     (APP + "AutoTune.swift", "a run that took the app with it",
      "fields: [String: String]) {\n        guard enabled, let windowsPath, !windowsPath.isEmpty, let url = previousLogURL else { return }\n",
-     "fields: [String: String]) {\n        FFLaunch.ended(windowsPath, title: title, bad: true)   // (frameforge)\n"
+     "fields: [String: String]) {\n        LVLaunch.ended(windowsPath, title: title, bad: true)   // (Levada)\n"
      "        guard enabled, let windowsPath, !windowsPath.isEmpty, let url = previousLogURL else { return }\n"),
     (APP + "SettingsPages.swift", "the shell's setting",
      "    @AppStorage(LibraryHome.key) private var libraryHome = true\n",
      "    @AppStorage(LibraryHome.key) private var libraryHome = true\n"
-     "    @AppStorage(FFSettings.shellKey) private var bigPictureShell = true   // (frameforge)\n"),
+     "    @AppStorage(LVSettings.shellKey) private var bigPictureShell = true   // (Levada)\n"),
     (APP + "SettingsPages.swift", "the shell's row",
      "        // (library-home) env.MADEIRA_LIBRARY_HOME = 0 takes the look and this row away.\n",
-     "        if FFSettings.shellAvailable {   // (frameforge)\n"
+     "        if LVSettings.shellAvailable {   // (Levada)\n"
      "            Section {\n"
-     "                Toggle(L(\"Big Picture library\"), isOn: $bigPictureShell).padToggle(\"ap-ff-shell\", $bigPictureShell)\n"
+     "                Toggle(L(\"Big Picture library\"), isOn: $bigPictureShell).padToggle(\"ap-lv-shell\", $bigPictureShell)\n"
      "            } footer: {\n"
-     "                Text(L(\"frameforge's full-screen library. Turn it off for Madeira's own.\"))\n"
+     "                Text(L(\"Levada's full-screen library. Turn it off for Madeira's own.\"))\n"
      "            }\n"
      "        }\n"
      "        // (library-home) env.MADEIRA_LIBRARY_HOME = 0 takes the look and this row away.\n"),
@@ -57,12 +57,12 @@ EDITS = [
     # to them, and nobody agreed to that here: off until the player turns it on in Settings > Logs.
     (APP + "CrashReports.swift", "crash reports off by default",
      "        get { UserDefaults.standard.object(forKey: onKey) as? Bool ?? true }\n",
-     "        get { UserDefaults.standard.object(forKey: onKey) as? Bool ?? false }   // (frameforge) was true\n"),
+     "        get { UserDefaults.standard.object(forKey: onKey) as? Bool ?? false }   // (Levada) was true\n"),
     # Madeira needs Xcode 27 for this one call (a TV as a second screen on iOS 27). With an older SDK it is left out, and the rest builds.
     (APP + "MadeiraApp.swift", "the iOS 27 SDK's call",
      "        registration = vc.registerSceneAccessory(UISceneAccessory.externalNonInteractive(sceneConfiguration: cfg))\n"
      "        LogStore.shared.log(\"[display] TV accessory registered (iOS 27)\")\n",
-     "        #if FRAMEFORGE_SDK_27\n"
+     "        #if LEVADA_SDK_27\n"
      "        registration = vc.registerSceneAccessory(UISceneAccessory.externalNonInteractive(sceneConfiguration: cfg))\n"
      "        LogStore.shared.log(\"[display] TV accessory registered (iOS 27)\")\n"
      "        #else\n"
@@ -70,9 +70,9 @@ EDITS = [
      "        #endif\n"),
     (PROJECT, "the iOS 27 SDK's condition",
      '\t\t\t\tSWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";\n\t\t\t\tSWIFT_OPTIMIZATION_LEVEL = "-Onone";\n\t\t\t};\n\t\t\tname = Debug;\n\t\t};\n\t\tA8000002 /* Release */',
-     '\t\t\t\tSWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";\n\t\t\t\t"SWIFT_ACTIVE_COMPILATION_CONDITIONS[sdk=iphoneos27*]" = "$(inherited) DEBUG FRAMEFORGE_SDK_27";\n\t\t\t\tSWIFT_OPTIMIZATION_LEVEL = "-Onone";\n\t\t\t};\n\t\t\tname = Debug;\n\t\t};\n\t\tA8000002 /* Release */'),
+     '\t\t\t\tSWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";\n\t\t\t\t"SWIFT_ACTIVE_COMPILATION_CONDITIONS[sdk=iphoneos27*]" = "$(inherited) DEBUG LEVADA_SDK_27";\n\t\t\t\tSWIFT_OPTIMIZATION_LEVEL = "-Onone";\n\t\t\t};\n\t\t\tname = Debug;\n\t\t};\n\t\tA8000002 /* Release */'),
     (APP + "Info.plist", "the app's name", "\t<key>CFBundleDisplayName</key>\n\t<string>Madeira</string>\n",
-     "\t<key>CFBundleDisplayName</key>\n\t<string>frameforge</string>\n"),
+     "\t<key>CFBundleDisplayName</key>\n\t<string>Levada</string>\n"),
     (PROJECT, "Traditional Chinese", '\t\t\t\t"zh-Hans",\n\t\t\t);\n', '\t\t\t\t"zh-Hans",\n\t\t\t\t"zh-Hant",\n\t\t\t);\n'),
 ]
 
@@ -115,7 +115,7 @@ def register(files, names):
         if b in files.get(PROJECT) or r in files.get(PROJECT):
             files.problems.append(f"{PROJECT}: the id {b} is taken")
         more[build] += f"\t\t{b} /* {name} in Sources */ = {{isa = PBXBuildFile; fileRef = {r} /* {name} */; }};\n"
-        more[ref] += f'\t\t{r} /* {name} */ = {{isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "{name}"; path = "FrameForge/{name}"; sourceTree = "<group>"; }};\n'
+        more[ref] += f'\t\t{r} /* {name} */ = {{isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = "{name}"; path = "Levada/{name}"; sourceTree = "<group>"; }};\n'
         more[group] += f"\t\t\t\t{r} /* {name} */,\n"
         more[phase] += f"\t\t\t\t{b} /* {name} in Sources */,\n"
     for old, extra in more.items():
@@ -136,12 +136,12 @@ def optimise(files, swift):
 
 
 def strings(files):
-    """Traditional Chinese for all of Madeira, and frameforge's own strings."""
+    """Traditional Chinese for all of Madeira, and Levada's own strings."""
     name = APP + "Localizable.xcstrings"
     catalog = json.loads(files.get(name))
     table = catalog["strings"]
     hant = json.loads((ROOT / "localization/madeira-zh-Hant.json").read_text("utf-8"))
-    own = json.loads((ROOT / "localization/frameforge.json").read_text("utf-8"))
+    own = json.loads((ROOT / "localization/levada.json").read_text("utf-8"))
     unit = lambda value: {"stringUnit": {"state": "translated", "value": value}}
     for key, value in hant.items():
         if key in table:
@@ -159,7 +159,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("madeira", nargs="?", default=str(ROOT / "build/madeira"))
     parser.add_argument("--swift-optimized", action="store_true", help="build the app's Swift with -O (not tried on a device)")
-    parser.add_argument("--bundle-id", default="io.github.chenbread.frameforge")
+    parser.add_argument("--bundle-id", default="io.github.chenbread.levada")
     args = parser.parse_args()
     if not re.fullmatch(r"[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+", args.bundle_id):
         sys.exit("--bundle-id: letters, digits, dots and hyphens only")
@@ -170,7 +170,7 @@ def main():
         sys.exit(f"{root} is at {head or 'no commit'}, not the pinned {pin['MADEIRA_COMMIT']}. Run scripts/fetch-upstream.sh.")
 
     files = Files(root)
-    sources = sorted((ROOT / "overlay/FrameForge").glob("*.swift"))
+    sources = sorted((ROOT / "overlay/Levada").glob("*.swift"))
     for edit in EDITS:
         files.replace(*edit)
     register(files, [p.name for p in sources])
@@ -185,10 +185,10 @@ def main():
 
     for name, text in files.text.items():
         (root / name).write_text(text, encoding="utf-8", newline="")
-    target = root / APP / "FrameForge"
+    target = root / APP / "Levada"
     shutil.rmtree(target, ignore_errors=True)
-    shutil.copytree(ROOT / "overlay/FrameForge", target)
-    print(f"frameforge applied: {len(sources)} sources, {len(files.text)} files edited, {chinese} of {total} strings in Traditional Chinese"
+    shutil.copytree(ROOT / "overlay/Levada", target)
+    print(f"Levada applied: {len(sources)} sources, {len(files.text)} files edited, {chinese} of {total} strings in Traditional Chinese"
           + (", Swift optimised" if args.swift_optimized else ""))
 
 
