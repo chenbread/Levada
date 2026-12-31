@@ -28,7 +28,6 @@ PY
     SIMCTL_CHILD_FF_SCENE=$s xcrun simctl launch --terminate-running-process "$UDID" $ID -AppleLanguages "(zh-Hant)" -AppleLocale zh_TW >/dev/null
     sleep 6
     xcrun simctl io "$UDID" screenshot "$W/s.png" >/dev/null 2>&1
-    [[ $shape == LandscapeLeft ]] && sips -r 90 "$W/s.png" >/dev/null
     sips -Z 1400 -s format jpeg -s formatOptions 60 "$W/s.png" --out "$SHOTS/$s-$shape.jpg" >/dev/null
   done
 done

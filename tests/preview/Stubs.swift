@@ -142,6 +142,7 @@ extension View {
     func padItem(_ id: String, cornerRadius: CGFloat = 16, grid: String? = nil, play: (() -> Void)? = nil, menu: (() -> Void)? = nil,
                  alt: (() -> Void)? = nil, capsule: Bool = false, press: @escaping () -> Void) -> some View { self }
     func padRow(_ id: String, press: @escaping () -> Void) -> some View { self }
+    func padPicker<T: Equatable>(_ id: String, _ selection: Binding<T>, _ values: [T]) -> some View { self }
     func padSheet() -> some View { self }
 }
 private struct InsetKey: EnvironmentKey { static let defaultValue: CGFloat = 0 }

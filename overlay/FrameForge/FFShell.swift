@@ -159,9 +159,8 @@ private struct FFTopBar: View {
                 icon("ff-top-tune", L("Performance"), "speedometer", action: tune)
                 icon("ff-top-settings", L("Settings"), "gearshape.fill") { tab(.settings) }
                 FFAccountButton(wide: wide, signIn: signIn, settings: { tab(.settings) })
-                if wide { FFClock() }
             }
-            if !wide { HStack { NewLookStatusPill(enableJIT: enableJIT); Spacer(); FFClock() } }
+            if !wide { HStack { NewLookStatusPill(enableJIT: enableJIT); Spacer() } }
         }
         .padding(.horizontal, 24).padding(.vertical, 10)
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
@@ -230,30 +229,6 @@ private struct FFAccountButton: View {
     }
 }
 
-private struct FFClock: View {
-    @State private var battery: Float = -1
-    @State private var charging = false
-    var body: some View {
-        TimelineView(.everyMinute) { time in
-            HStack(spacing: 6) {
-                Text(time.date, format: .dateTime.hour().minute()).monospacedDigit()
-                if battery >= 0 {
-                    Image(systemName: charging ? "battery.100percent.bolt" : "battery.\(Int((battery * 4).rounded()) * 25)percent")
-                        .accessibilityLabel(Text(Double(battery), format: .percent.precision(.fractionLength(0))))
-                }
-            }
-            .font(.subheadline.weight(.semibold)).foregroundStyle(.white.opacity(0.85))
-        }
-        .onAppear { UIDevice.current.isBatteryMonitoringEnabled = true; read() }
-        .onReceive(NotificationCenter.default.publisher(for: UIDevice.batteryLevelDidChangeNotification).receive(on: RunLoop.main)) { _ in read() }
-        .onReceive(NotificationCenter.default.publisher(for: UIDevice.batteryStateDidChangeNotification).receive(on: RunLoop.main)) { _ in read() }
-    }
-    private func read() {
-        battery = UIDevice.current.batteryLevel
-        charging = [.charging, .full].contains(UIDevice.current.batteryState)
-    }
-}
-
 // MARK: - Home
 
 private struct FFHomePage: View {
@@ -294,7 +269,7 @@ private struct FFHomePage: View {
                     ForEach(rows) { row in
                         FFShelf(row: row.id, title: row.title, cards: row.cards, actions: actions, features: row.id == "played")
                     }
-                    FFMore(actions: actions).padding(.horizontal, 32)
+                    FFMore(actions: actions, adds: featured != nil).padding(.horizontal, 32)
                 }
                 .padding(.bottom, 32 + bottom)
             }
@@ -423,13 +398,15 @@ private struct FFWelcome: View {
 /// The last row: Valve's own Big Picture, adding a game, and the performance page.
 private struct FFMore: View {
     let actions: FFActions
+    /// Before there is a game, FFWelcome has this button.
+    let adds: Bool
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 12) {
                 LibraryHomePill(id: "ff-more-bp", title: L("Steam's own Big Picture"), symbol: "tv") {
                     actions.page(LibraryEntry.bigPictureTarget(in: LibraryModel.shared.entries))
                 }
-                LibraryHomePill(id: "ff-more-add", title: L("Add a Game"), symbol: "plus", action: actions.add)
+                if adds { LibraryHomePill(id: "ff-more-add", title: L("Add a Game"), symbol: "plus", action: actions.add) }
                 LibraryHomePill(id: "ff-more-tune", title: L("Performance"), symbol: "speedometer", action: actions.tune)
             }
             .padding(.vertical, 6)
@@ -572,7 +549,7 @@ private struct FFCover: View {
             if let entry {
                 if entry.coverFile != nil || LibraryCoverCache.Source.entry(entry) != nil { LibraryArtwork(entry: entry) }
             } else if let id = card.steamID {
-                LibraryCachedArtwork(source: .steam(id), glyph: nil).saturation(0.45).opacity(0.8)
+                LibraryCachedArtwork(source: .steam(id), glyph: nil).saturation(0.45).brightness(-0.12)
             }
             if !card.installed, let id = card.steamID { FFInstallMark(appID: id).padding(8) }
         }

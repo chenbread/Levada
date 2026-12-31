@@ -50,6 +50,7 @@ struct FFPerformanceView: View {
                         ForEach(FFEngine.allCases) { Text($0.title).tag($0.rawValue) }
                     }
                     .pickerStyle(.inline).labelsHidden()
+                    .padPicker("ff-engine", $engine, FFEngine.allCases.map(\.rawValue))
                 } header: { Text(L("Engine")) } footer: {
                     Text(L("Stable keeps housekeeping threads off the fast cores. Turbo also turns on Madeira's experimental speed switches; a game that stops by itself with Turbo goes back to Stable. Applies from the next launch."))
                 }
@@ -69,6 +70,7 @@ struct FFPerformanceView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button(L("Done")) { dismiss() } } }
         }
+        .preferredColorScheme(.dark)
         .onAppear(perform: read)
         .onReceive(NotificationCenter.default.publisher(for: ProcessInfo.thermalStateDidChangeNotification).receive(on: RunLoop.main)) { _ in
             thermal = ProcessInfo.processInfo.thermalState
