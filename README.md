@@ -69,6 +69,14 @@
 
 ## 建置
 
+**BariStore／SideStore／AltStore：** 加入這個來源，就能直接安裝與更新：
+
+```
+https://github.com/chenbread/frameforge/releases/latest/download/apps.json
+```
+
+維護者發佈新版：Build IPA 完成後，Actions → Release → Run workflow，填入該次執行的編號。
+
 **GitHub Actions：** Actions → Build IPA → Run workflow。完成後在該次執行的 Artifacts 下載 `levada-ipa`。第一次需要數小時。
 
 **自己的 Mac**（Xcode 26.6 以上、Homebrew）：

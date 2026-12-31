@@ -1,0 +1,39 @@
+# Publishes the levada.ipa of a finished Build IPA run, with the source address BariStore, SideStore and AltStore add:
+# https://github.com/chenbread/frameforge/releases/latest/download/apps.json
+name: Release
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: The Build IPA run to publish (the number in its address)
+        required: true
+permissions:
+  contents: write
+  actions: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_ID: ${{ inputs.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: levada-ipa
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+      - run: python3 tests/check-source.py
+      - name: Publish
+        run: |
+          web="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          commit=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" -q .head_sha)
+          tag="ipa-$RUN_ID"
+          python3 scripts/source.py levada.ipa "$web/releases/download/$tag/levada.ipa" "$web/releases/latest/download/apps.json" > apps.json
+          cat apps.json
+          version=$(jq -r '.apps[0].versions[0].version' apps.json)
+          gh release create "$tag" levada.ipa apps.json --latest --title "Levada $version" \
+            --notes "測試版，尚未在實機上驗證。BariStore／SideStore／AltStore 來源：$web/releases/latest/download/apps.json
+
+          對應原始碼（GPL-3.0-or-later）：$web/tree/$commit，以及它所指定的 Madeira 版本。"

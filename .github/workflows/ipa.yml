@@ -392,6 +392,11 @@ jobs:
           path: levada
       - name: Apply Levada
         run: python3 levada/scripts/apply.py . ${{ inputs.swift_optimized && '--swift-optimized' || '' }}
+      - name: Give this build its own version, so app stores offer it as an update
+        # Only the version people see: Madeira matches shared game settings by its build number.
+        run: |
+          sed -i '' 's/MARKETING_VERSION = 0\.3\.31;/MARKETING_VERSION = 0.3.31.${{ github.run_number }};/' app/Madeira.xcodeproj/project.pbxproj
+          grep -q 'MARKETING_VERSION = 0.3.31.${{ github.run_number }};' app/Madeira.xcodeproj/project.pbxproj
       - name: Build IPA
         run: |
           tools/build-ipa.sh
