@@ -9,10 +9,15 @@ on:
         description: Build the app's Swift with -O (not tried on a device)
         type: boolean
         default: false
+      runner:
+        description: The Intel machines are a separate pool with the same Xcode, for when no Apple silicon one is free
+        type: choice
+        options: [macos-26, macos-26-intel]
+        default: macos-26
 permissions:
   contents: read
 concurrency:
-  group: ipa-${{ github.ref }}
+  group: ipa-${{ github.ref }}-${{ inputs.runner }}
   cancel-in-progress: true
 
 env:
@@ -22,7 +27,7 @@ env:
 
 jobs:
   plan:
-    runs-on: macos-26
+    runs-on: ${{ inputs.runner }}
     outputs:
       sdk: ${{ steps.sdk.outputs.key }}
       ipaenv: ${{ steps.sdk.outputs.ipa }}
@@ -38,7 +43,7 @@ jobs:
 
   llvm:
     needs: plan
-    runs-on: macos-26
+    runs-on: ${{ inputs.runner }}
     env:
       MADEIRA_PLANNED_SDK: ${{ needs.plan.outputs.sdk }}
     timeout-minutes: 360
@@ -82,7 +87,7 @@ jobs:
 
   fex:
     needs: plan
-    runs-on: macos-26
+    runs-on: ${{ inputs.runner }}
     env:
       MADEIRA_PLANNED_SDK: ${{ needs.plan.outputs.sdk }}
     timeout-minutes: 360
@@ -126,7 +131,7 @@ jobs:
 
   i386:
     needs: plan
-    runs-on: macos-26
+    runs-on: ${{ inputs.runner }}
     env:
       MADEIRA_PLANNED_SDK: ${{ needs.plan.outputs.sdk }}
     timeout-minutes: 360
@@ -180,7 +185,7 @@ jobs:
 
   runtime:
     needs: [plan, llvm]
-    runs-on: macos-26
+    runs-on: ${{ inputs.runner }}
     timeout-minutes: 360
     strategy:
       fail-fast: false
@@ -223,7 +228,8 @@ jobs:
           name: native-llvm-${{ needs.plan.outputs.sdk }}
           path: toolchains
       - name: Build or verify runtime component
-        run: python3 tools/build/runtime-components.py build '${{ matrix.component }}'
+        # Mesa's script looks for bison where Homebrew is on Apple silicon only.
+        run: BISON_DIR="$(brew --prefix)/opt/bison/bin" python3 tools/build/runtime-components.py build '${{ matrix.component }}'
       # Each completed component survives a failure in another component or app.
       - uses: actions/upload-artifact@v4
         with:
@@ -236,7 +242,7 @@ jobs:
 
   app:
     needs: [plan, llvm, fex, i386, runtime]
-    runs-on: macos-26
+    runs-on: ${{ inputs.runner }}
     env:
       MADEIRA_PLANNED_SDK: ${{ needs.plan.outputs.sdk }}
       MADEIRA_PLANNED_IPA: ${{ needs.plan.outputs.ipaenv }}
