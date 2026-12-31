@@ -91,6 +91,9 @@ EDITS = [
      "    for (unsigned i = 0; !l && i < sizeof madeira_game_locales / sizeof *madeira_game_locales; i++)\n"
      "        if (device && [device hasPrefix:[@(madeira_game_locales[i].id) substringToIndex:2]]) l = &madeira_game_locales[i];\n"
      "    if (!l) return;\n    extern void ws_log"),
+    (APP + "TouchControlPresets.swift", "the touch layout row in the app's language",
+     """(entry.controls?.isEmpty == false ? "This game's own" : "None"))""",
+     """(entry.controls?.isEmpty == false ? L("This game's own") : L("None")))"""),
     (PROJECT, "Traditional Chinese", '\t\t\t\t"zh-Hans",\n\t\t\t);\n', '\t\t\t\t"zh-Hans",\n\t\t\t\t"zh-Hant",\n\t\t\t);\n'),
 ]
 
@@ -164,6 +167,9 @@ def strings(files):
     for key, value in hant.items():
         if key in table:
             table[key]["localizations"]["zh-Hant"] = unit(value)
+    # Texts Madeira shows but never put in its catalog.
+    for key, value in json.loads((ROOT / "localization/madeira-missing-zh-Hant.json").read_text("utf-8")).items():
+        table.setdefault(key, {}).setdefault("localizations", {}).setdefault("zh-Hant", unit(value))
     for key, values in own.items():
         entry = table.setdefault(key, {}).setdefault("localizations", {})
         for language, value in values.items():

@@ -339,6 +339,7 @@ private struct LVHero: View {
             LVModeButton(entry: game.entry)
             LVPictureButton(entry: game.entry).id(game.id)
         }
+        LVTouchButton(entry: game.entry)
         LibraryHomePill(id: "lv-hero-page", title: L("Game Page"), symbol: "info.circle") { actions.page(game.entry) }
         let pinned = pins.pinned(game.id)
         LibraryHomeRound(id: "lv-hero-pin", symbol: pinned ? "star.fill" : "star",
@@ -416,6 +417,57 @@ struct LVPictureButton: View {
         .accessibilityValue(frames.title)
         .padItem("lv-hero-picture", capsule: true) { LVProfiles.apply(LVFrames.next(after: frames, in: choices), to: entry) }
         .onAppear { lossless.refresh(); dlss = LibraryPrefs.nvidia(entry.windowsPath) }
+    }
+}
+
+/// The sticks and buttons on the screen: a layout for this game, and the editor that moves them. The controller's A
+/// turns them on and off.
+struct LVTouchButton: View {
+    let entry: LibraryEntry
+    @ObservedObject private var presets = ControlPresetsModel.shared
+
+    private func title(_ layout: ControlPreset) -> String {
+        switch layout.id {
+        case ControlPresetLayout.xboxID: return L("Sticks and Xbox buttons")
+        case ControlPresetLayout.wasdID: return L("Move stick, keyboard and mouse")
+        default: return layout.name
+        }
+    }
+
+    var body: some View {
+        let on = entry.touchControls
+        Menu {
+            Section(L("Touch controls")) {
+                Button { LVProfiles.touch(nil, for: entry) } label: { choice(L("Off"), !on) }
+                ForEach(presets.available) { layout in
+                    Button { LVProfiles.touch(layout, for: entry) } label: { choice(title(layout), on && entry.controlLayout == layout.id) }
+                }
+            }
+            if ControlPresetsModel.managerEnabled, !presets.readOnly {
+                Button { LVProfiles.adjustTouch(for: entry) } label: {
+                    Label { Text(L("Move and resize buttons")); Text(L("Drag to move, pinch to resize, + to add")) } icon: { Image(systemName: "arrow.up.and.down.and.arrow.left.and.right") }
+                }
+            }
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: "hand.tap")
+                Text(L("Touch")).lineLimit(1)
+                if on { Circle().fill(LVStyle.accent).frame(width: 8, height: 8) }
+            }
+            .fontWeight(.semibold).foregroundStyle(.white)
+            .padding(.horizontal, 20).frame(minHeight: 50)
+            .modifier(LibraryHomePanel(shape: Capsule()))
+            .contentShape(Capsule())
+        }
+        .accessibilityLabel(L("Touch controls"))
+        .accessibilityValue(on ? L("On") : L("Off"))
+        .padItem("lv-hero-touch", capsule: true) {
+            LVProfiles.touch(on ? nil : presets.available.first { $0.id == entry.controlLayout } ?? presets.available.first, for: entry)
+        }
+    }
+
+    private func choice(_ title: String, _ picked: Bool) -> some View {
+        Label { Text(title) } icon: { if picked { Image(systemName: "checkmark") } }
     }
 }
 

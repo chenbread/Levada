@@ -41,6 +41,12 @@ for key in sorted(used):
     if text: check(kinds(text) == kinds(key), f"placeholders of {key!r}")
 own = set(json.loads((ROOT / "localization/levada.json").read_text("utf-8")))
 check(own <= used, f"unused strings: {sorted(own - used)}")
+missing = json.loads((ROOT / "localization/madeira-missing-zh-Hant.json").read_text("utf-8"))
+swift = "\n".join(p.read_text("utf-8") for p in (TREE / "app/Madeira").glob("*.swift")).replace("\\u{201C}", "“").replace("\\u{201D}", "”").replace("\\u{2026}", "…")
+for key, text in missing.items():
+    # An interpolated value is %@ or %lld in the key.
+    check(re.search('"' + r"\\\(.+?\)".join(map(re.escape, re.split("%lld|%@", key))) + '"', swift) or f'"{key}"' in swift, f"Madeira does not show {key!r}")
+    check(kinds(text) == kinds(key), f"placeholders of {key!r}")
 check(all("zh-Hant" in e.get("localizations", {}) for e in table.values()), "a string without Traditional Chinese")
 print(f"{len(used)} Levada texts checked")
 print("\n".join("FAIL " + p for p in problems) or "apply: all checks passed")

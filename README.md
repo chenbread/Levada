@@ -17,6 +17,7 @@
 | Steam 登入（QR Code，或密碼加 Steam Guard）、已購遊戲清單、下載、雲端存檔 | Madeira。使用 Valve 自己的用戶端元件做授權檢查，不繞過 DRM |
 | 執行 Windows 遊戲、觸控按鍵、手把、鍵盤滑鼠 | Madeira |
 | Big Picture 首頁：主視覺、最近玩過、收藏、可安裝的遊戲，觸控與手把都能操作 | Levada |
+| 觸控操作：移動搖桿、常用按鈕，每款遊戲各自選擇，可拖曳位置、縮放、增減 | 按鈕與編輯器來自 Madeira，首頁的「觸控」入口來自 Levada |
 | 遊戲庫：已安裝／未安裝／收藏篩選、排序、搜尋（含中文與全形字） | Levada |
 | Steam 官方 Big Picture（Valve 自己的介面，在 Windows 桌面裡執行） | Madeira，首頁最下方有按鈕 |
 | 效能模式、引擎切換、當機保護 | Levada |

@@ -134,6 +134,48 @@ enum LVLaunch {
         LogStore.shared.log("[Levada] \(entry.title): added frames = \(frames.rawValue)")
     }
 
+    // Touch controls: Madeira's own sticks, buttons and layout editor (TouchControlPresets.swift).
+
+    /// The layout this game starts with; nil turns the touch controls off and keeps the layout for next time.
+    static func touch(_ layout: ControlPreset?, for entry: LibraryEntry) {
+        edit(entry) {
+            guard let layout else { $0.touchControls = false; return }
+            guard !hasOwnControls($0) || keepControls(of: $0) != nil else { return }
+            put(layout, on: &$0)
+        }
+        LogStore.shared.log("[Levada] \(entry.title): touch controls \(layout == nil ? "off" : "on")")
+    }
+
+    /// Opens the editor on this game's layout. A built-in one cannot be changed, so the game gets a copy of it.
+    static func adjustTouch(for entry: LibraryEntry) {
+        let presets = ControlPresetsModel.shared
+        var layout: String?
+        edit(entry) {
+            let now = presets.store.resolvedID($0.controlLayout)
+            if let now, !ControlPresetStore.isBuiltIn(now) { layout = now }
+            else if hasOwnControls($0) { layout = keepControls(of: $0) }
+            else { layout = (now ?? presets.available.first?.id).flatMap { presets.copyQuietly($0) } }
+            if let kept = layout.flatMap({ presets.store.preset($0) }) { put(kept, on: &$0) }
+        }
+        if let layout { OfflineLayoutEdit.start(layout) }
+    }
+
+    /// Controls edited in the game that no layout holds: another layout would replace them.
+    private static func hasOwnControls(_ entry: LibraryEntry) -> Bool {
+        ControlPresetsModel.shared.store.resolvedID(entry.controlLayout) == nil
+            && (entry.controls?.isEmpty == false || entry.zones?.isEmpty == false)
+    }
+    private static func keepControls(of entry: LibraryEntry) -> String? {
+        let presets = ControlPresetsModel.shared
+        return presets.keepQuietly(controls: entry.controls ?? [], zones: entry.zones ?? []) ? presets.store.user.last?.id : nil
+    }
+    private static func put(_ layout: ControlPreset, on entry: inout LibraryEntry) {
+        entry.controlLayout = layout.id
+        entry.controls = ControlPresetStore.layout(of: layout, screen: ControlPresetsModel.currentScreen())
+        entry.zones = ControlPresetStore.zones(of: layout)
+        entry.touchControls = true
+    }
+
     private static func put(_ plan: LVPlan, on entry: inout LibraryEntry) {
         entry.resolution = plan.resolution
         entry.metalFXUpscale = plan.metalFX

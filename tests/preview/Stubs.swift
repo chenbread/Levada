@@ -37,6 +37,25 @@ enum LibraryPrefs {
     static func setNvidia(_ on: Bool, for windowsPath: String) {}
 }
 
+struct ControlPreset: Identifiable { var id: String, name: String }
+enum ControlPresetLayout { static let xboxID = "builtin.xbox", wasdID = "builtin.wasd" }
+struct ControlPresetStore {
+    var user: [ControlPreset] = []
+    static func isBuiltIn(_ id: String) -> Bool { id.hasPrefix("builtin.") }
+    static func layout(of p: ControlPreset, screen: Int) -> [Int] { [] }
+    static func zones(of p: ControlPreset) -> [Int] { [] }
+    func preset(_ id: String) -> ControlPreset? { nil }
+    func resolvedID(_ id: String?) -> String? { id }
+}
+final class ControlPresetsModel: ObservableObject {
+    static let shared = ControlPresetsModel(), managerEnabled = true
+    static func currentScreen() -> Int { 0 }
+    let store = ControlPresetStore(), readOnly = false
+    let available = [ControlPreset(id: "builtin.xbox", name: "Xbox controller"), ControlPreset(id: "builtin.wasd", name: "Keyboard")]
+    @discardableResult func copyQuietly(_ id: String) -> String? { nil }
+    func keepQuietly(controls: [Int], zones: [Int]) -> Bool { false }
+}
+enum OfflineLayoutEdit { static func start(_ id: String) {} }
 struct LibraryEntry: Identifiable {
     var id = UUID()
     var title: String
@@ -46,6 +65,7 @@ struct LibraryEntry: Identifiable {
     var desktop: Bool?, bigPicture: Bool?
     var resolution = "1144x800", metalFXUpscale: Double? = 2, fpsMode = 1
     var frameGeneration: Bool?, videoFrames: Int?, losslessScaling: Int?
+    var touchControls = true, controlLayout: String? = "builtin.xbox", controls: [Int]?, zones: [Int]?
     var windowsPath: String { "C:\\Games\\\(title).exe" }
     var gameConfigText: String? { nil }
     var runsOnWineLinux: Bool { false }
