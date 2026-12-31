@@ -2,7 +2,11 @@
 
 在 iPad 上玩你自己的 Steam 遊戲。frameforge 是 [Madeira](https://github.com/willfaust/madeira) 的改版：遊戲仍由 Madeira 的 Wine、FEX、DXMT 執行，frameforge 加上 Big Picture 全螢幕介面、依晶片調整的效能模式，以及當機後自動退回的保護。
 
-**目前狀態：尚未在真實 iPad 上執行過，也沒有任何效能實測數字。** 已驗證的只有：核心邏輯測試、改版能完整套用到指定版本的 Madeira，以及整個 App 的 Swift 程式碼對 iOS SDK 的型別檢查（見 Actions 的 Check）。
+**目前狀態：尚未在真實 iPad 上執行過，也沒有任何效能實測數字。** 已驗證的只有：核心邏輯測試、改版能完整套用到指定版本的 Madeira，整個 App 的 Swift 程式碼對 iOS SDK 的型別檢查，以及介面在 iPad 模擬器上用假資料顯示正常（見 Actions 的 Check）。
+
+![首頁、遊戲庫、效能頁與登入前的首頁](docs/preview.jpg)
+
+*iPad 模擬器截圖。遊戲、帳號與封面都是假資料。*
 
 ## 功能
 
@@ -70,7 +74,7 @@ upstream.env          使用的 Madeira 版本
 overlay/FrameForge/   新增的 Swift 程式
 scripts/apply.py      把改動套用到 Madeira（找不到對應位置就停止，不會只改一半）
 localization/         字串
-tests/                測試：tests/run.sh、tests/check-apply.py
+tests/                測試：run.sh、check-apply.py；preview/ 在模擬器顯示介面
 ```
 
 與 Madeira 的其他差異：當機報告與執行紀錄預設**不會**上傳到 Madeira 團隊的伺服器（設定 → 日誌可開啟）。改版的問題請不要回報給 Madeira。
