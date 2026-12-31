@@ -81,6 +81,16 @@ EDITS = [
     (WINDOWS + "build.sh", "DLSS through MetalFX: ship it", " 'nvapi/nvapi64.dll:nvapi64.dll'; do\n",
      " 'nvapi/nvapi64.dll:nvapi64.dll' \\\n                    'nvngx/nvngx.dll:nvngx.dll' 'nvngx/nvngx.dll:_nvngx.dll'; do\n"),
     (WINDOWS + "targets.py", "DLSS through MetalFX: whose files they are", "'winemetal.dll', 'nvapi64.dll'}", "'winemetal.dll', 'nvapi64.dll', 'nvngx.dll', '_nvngx.dll'}"),
+    # Madeira installs its Chinese and Japanese fonts only for a game whose Windows language was picked by hand, so on a
+    # Chinese iPad Steam's own Big Picture showed squares. Only the font: the code page stays the game's choice.
+    (APP + "WineProcessBridge.m", "a font for the device's language",
+     "    const struct madeira_game_locale *l = madeira_game_locale();\n    if (!l) return;\n    extern void ws_log",
+     "    const struct madeira_game_locale *l = madeira_game_locale();\n"
+     "    /* (Levada) no language picked: the device's */\n"
+     "    NSString *device = NSLocale.preferredLanguages.firstObject;\n"
+     "    for (unsigned i = 0; !l && i < sizeof madeira_game_locales / sizeof *madeira_game_locales; i++)\n"
+     "        if (device && [device hasPrefix:[@(madeira_game_locales[i].id) substringToIndex:2]]) l = &madeira_game_locales[i];\n"
+     "    if (!l) return;\n    extern void ws_log"),
     (PROJECT, "Traditional Chinese", '\t\t\t\t"zh-Hans",\n\t\t\t);\n', '\t\t\t\t"zh-Hans",\n\t\t\t\t"zh-Hant",\n\t\t\t);\n'),
 ]
 
