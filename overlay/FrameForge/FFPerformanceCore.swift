@@ -174,7 +174,9 @@ enum FFEngine: String, CaseIterable, Codable, Identifiable {
     /// The lines to put before the game's own. A key the player (or a Madeira recommendation) already
     /// sets, for this game or in madeira.cfg, is left out: frameforge never overrides a choice.
     func lines(without taken: Set<String>) -> [String] {
-        lines.filter { !taken.contains($0.key) }.map { "\($0.key) = \($0.value)" }
+        // MADEIRA_CS_X64 does the fast locks' job another way, and Madeira takes only one of the two.
+        let taken = taken.contains("env.MADEIRA_CS_X64") ? taken.union(["env.MADEIRA_FEX_FAST_LOCKS"]) : taken
+        return lines.filter { !taken.contains($0.key) }.map { "\($0.key) = \($0.value)" }
     }
 }
 

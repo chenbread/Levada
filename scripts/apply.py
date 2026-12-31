@@ -4,7 +4,7 @@
     scripts/apply.py [Madeira checkout, default build/madeira] [--swift-optimized] [--bundle-id ID]
 
 Copies overlay/ into the app, registers the new files in the Xcode project, puts frameforge's hooks into
-six Madeira sources, and adds the strings. Every edit names the text it replaces and that text must stand
+Madeira's sources, and adds the strings. Every edit names the text it replaces and that text must stand
 there exactly once; otherwise nothing is written. Running it again starts from the clean files, so the result is the same.
 """
 import argparse, json, pathlib, re, shutil, subprocess, sys
@@ -58,6 +58,19 @@ EDITS = [
     (APP + "CrashReports.swift", "crash reports off by default",
      "        get { UserDefaults.standard.object(forKey: onKey) as? Bool ?? true }\n",
      "        get { UserDefaults.standard.object(forKey: onKey) as? Bool ?? false }   // (frameforge) was true\n"),
+    # Madeira needs Xcode 27 for this one call (a TV as a second screen on iOS 27). With an older SDK it is left out, and the rest builds.
+    (APP + "MadeiraApp.swift", "the iOS 27 SDK's call",
+     "        registration = vc.registerSceneAccessory(UISceneAccessory.externalNonInteractive(sceneConfiguration: cfg))\n"
+     "        LogStore.shared.log(\"[display] TV accessory registered (iOS 27)\")\n",
+     "        #if FRAMEFORGE_SDK_27\n"
+     "        registration = vc.registerSceneAccessory(UISceneAccessory.externalNonInteractive(sceneConfiguration: cfg))\n"
+     "        LogStore.shared.log(\"[display] TV accessory registered (iOS 27)\")\n"
+     "        #else\n"
+     "        LogStore.shared.log(\"[display] TV accessory not registered: built without the iOS 27 SDK\")\n"
+     "        #endif\n"),
+    (PROJECT, "the iOS 27 SDK's condition",
+     '\t\t\t\tSWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";\n\t\t\t\tSWIFT_OPTIMIZATION_LEVEL = "-Onone";\n\t\t\t};\n\t\t\tname = Debug;\n\t\t};\n\t\tA8000002 /* Release */',
+     '\t\t\t\tSWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";\n\t\t\t\t"SWIFT_ACTIVE_COMPILATION_CONDITIONS[sdk=iphoneos27*]" = "$(inherited) DEBUG FRAMEFORGE_SDK_27";\n\t\t\t\tSWIFT_OPTIMIZATION_LEVEL = "-Onone";\n\t\t\t};\n\t\t\tname = Debug;\n\t\t};\n\t\tA8000002 /* Release */'),
     (APP + "Info.plist", "the app's name", "\t<key>CFBundleDisplayName</key>\n\t<string>Madeira</string>\n",
      "\t<key>CFBundleDisplayName</key>\n\t<string>frameforge</string>\n"),
     (PROJECT, "Traditional Chinese", '\t\t\t\t"zh-Hans",\n\t\t\t);\n', '\t\t\t\t"zh-Hans",\n\t\t\t\t"zh-Hant",\n\t\t\t);\n'),

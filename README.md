@@ -59,6 +59,7 @@ Madeira 官方只發行 Debug 組態，因為 Release 組態曾讓遊戲當機�
 ## 限制
 
 - 核心層級防作弊的遊戲（如 Valorant）無法執行。其他遊戲能不能跑，取決於 Madeira 的相容性。
+- 用 Xcode 26 建置的版本在 iOS 27 上不支援外接電視輸出（那個 API 需要 Xcode 27）；其他功能不受影響。
 - iPad 沒有風扇，長時間遊玩會降速。Madeira 偵測到過熱時會改鎖較低的影格率。
 - 這不是 Valve 的產品，與 Valve 無關。
 

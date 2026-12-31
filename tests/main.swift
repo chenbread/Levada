@@ -50,6 +50,7 @@ expect(FFEngine.original.lines.isEmpty, "original adds nothing")
 expect(FFEngine.stable.lines(without: []) == ["env.MADEIRA_ECO_NATIVE = 1"], "stable")
 let turbo = MadeiraConfig.parse(FFEngine.turbo.lines(without: []).joined(separator: "\n"))
 expect(turbo.count == 5 && turbo.values.allSatisfy { $0 == "1" }, "turbo parses as config")
+expect(!FFEngine.turbo.lines(without: ["env.MADEIRA_CS_X64"]).contains { $0.contains("FAST_LOCKS") }, "never both kinds of fast lock")
 let own = "metalfx-upscale = 2\nenv.MADEIRA_FEX_FAST_LOCKS = 0"
 let merged = FFLaunchText.join(engine: .turbo, own: own, global: ["env.MADEIRA_ECO_NATIVE": "0"], file: ["env.MADEIRA_SENDPORT_CACHE": "0"])
 let pairs = MadeiraConfig.parse(merged ?? "")
