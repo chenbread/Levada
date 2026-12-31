@@ -23,6 +23,7 @@
 | 效能模式、引擎切換、當機保護 | Levada |
 | 補幀（三種） | 功能來自 Madeira，Levada 加上首頁選單與自動設定 |
 | DLSS 轉 MetalFX（實驗性，限 Direct3D 11） | 程式碼來自 DXMT，Madeira 沒有編入，Levada 把它編入並加上開關 |
+| 48 GB 位址的 Unreal Engine 5 遊戲 | 備用的 8 GB 位址空間改為 Wine 與 Metal 各一半，避免遊戲以「顯示記憶體不足」結束（尚未在裝置上確認） |
 | 繁體中文（整個 App 共 1500 多條） | 由 Madeira 的簡體中文轉換，再調整成台灣用語 |
 
 ### 效能模式
