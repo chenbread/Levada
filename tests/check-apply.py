@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Checks an applied tree: tests/check-apply.py [Madeira checkout]. No Xcode needed."""
-import json, pathlib, re, subprocess, sys
+import json, pathlib, re, subprocess, sys, tempfile
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 TREE = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / "build/madeira")
 APPLY = [sys.executable, str(ROOT / "scripts/apply.py"), str(TREE)]
@@ -28,6 +28,42 @@ check(project.count('COMPILER_FLAGS = "-O2 -fno-strict-aliasing"') == 8, "eight 
 check(project.count('SWIFT_OPTIMIZATION_LEVEL = "-Onone"') >= 1, "Swift stays unoptimised by default")
 ids = re.findall(r"^\t\t(\w+) /\* .*? \*/ = \{isa", project, re.M)
 check(len(ids) == len(set(ids)), "an object id twice")
+
+# The spare 8 GB are shared: run the edited function on real mappings.
+c = (TREE / "build/ntdll-unix/virtual_ios.c").read_text("utf-8")
+body = c[(at := c.index("static int ios_cage_release_on_exhaustion(")):c.index("\n}\n", at) + 3]
+with tempfile.TemporaryDirectory() as tmp:
+    source = pathlib.Path(tmp) / "share.c"
+    source.write_text("""#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <sys/mman.h>
+typedef uintptr_t ULONG_PTR;
+#define min(a,b) ((a) < (b) ? (a) : (b))
+#define IOS_CAGE_BASE base
+#define IOS_CAGE_REAL_SIZE 0x1ffff0000ULL
+static ULONG_PTR base, got, size;
+static int ios_cage_holdback_live;
+static size_t ios_wow_guard_size(void) { return 0x4000; }
+static void ios_va_release_note(void) {}
+static void mmap_add_reserved_area( void *a, size_t n ) { got = (ULONG_PTR)a; size = n; }
+""" + body + """
+static int held( ULONG_PTR a ) { void *p = mmap( (void *)a, 0x4000, PROT_NONE, MAP_PRIVATE | MAP_ANON, -1, 0 ); munmap( p, 0x4000 ); return (ULONG_PTR)p != a; }
+static int try( size_t want ) {   /* 0: refused, 1: half, 2: all */
+    base = (ULONG_PTR)mmap( 0, IOS_CAGE_REAL_SIZE, PROT_NONE, MAP_PRIVATE | MAP_ANON | MAP_NORESERVE, -1, 0 );
+    ios_cage_holdback_live = 1; got = size = 0;
+    int r = ios_cage_release_on_exhaustion( (void *)0x10000, (void *)0x800000000000, want );
+    int half = r && got == base + 0x4000 && size == 0x100000000ULL - 0x4000 && !held( base + 0x100000000ULL ) && !ios_cage_holdback_live;
+    int all = r && size == IOS_CAGE_REAL_SIZE - 0x4000 && held( base + 0x100000000ULL ) && !ios_cage_holdback_live;
+    if (!half) munmap( (void *)base, IOS_CAGE_REAL_SIZE ); else munmap( (void *)base, 0x100000000ULL );
+    return half ? 1 : all ? 2 : r ? 9 : 0;
+}
+int main(void) { int off = try( 0x1768000 ); setenv( "MADEIRA_CAGE_RELEASE", "1", 1 );
+    printf( "%d %d %d %d", off, try( 0x1768000 ), try( 0x180000000ULL ), try( 0x300000000ULL ) ); return 0; }
+""")
+    subprocess.run(["cc", "-w", "-o", f"{tmp}/share", str(source)], check=True)
+    ran = subprocess.run([f"{tmp}/share"], capture_output=True, text=True)
+    check(ran.stdout == "0 1 2 0", f"the spare 8 GB: {ran.stdout!r}, {ran.returncode}")
 
 # Every text Levada shows is in the catalog, in Traditional Chinese, with the same placeholders.
 table = json.loads((TREE / "app/Madeira/Localizable.xcstrings").read_text("utf-8"))["strings"]

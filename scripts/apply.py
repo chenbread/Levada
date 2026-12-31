@@ -95,6 +95,43 @@ EDITS = [
      "    for (unsigned i = 0; !l && i < sizeof madeira_game_locales / sizeof *madeira_game_locales; i++)\n"
      "        if (device && [device hasPrefix:[@(madeira_game_locales[i].id) substringToIndex:2]]) l = &madeira_game_locales[i];\n"
      "    if (!l) return;\n    extern void ws_log"),
+    # An Unreal Engine 5 game holds 48 GB of addresses for itself. When Wine ran out of the rest it took all of the spare 8 GB, and
+    # Metal, which can only use addresses nobody holds, then failed a 4 MB buffer ("Out of video memory"). Now 4 GB go to each.
+    ("build/ntdll-unix/virtual_ios.c", "the spare 8 GB: half for Wine, half for Metal",
+     "    if (t <= s || t - s < want) return 0;\n    mmap_add_reserved_area( (void *)lo, hi - lo );\n    ios_cage_holdback_live = 0;\n",
+     "    if (t <= s || t - s < want) return 0;\n"
+     "    /* (Levada) the upper 4 GB go back to the system, unless this request needs them */\n"
+     "    const ULONG_PTR mid = IOS_CAGE_BASE + 0x100000000ULL;\n"
+     "    if (s < mid && min( mid, t ) - s >= want && !munmap( (void *)mid, hi - mid ))\n"
+     "    {\n"
+     "        ios_va_release_note();\n"
+     "        mmap_add_reserved_area( (void *)lo, mid - lo );\n"
+     "        ios_cage_holdback_live = 0;\n"
+     "        dprintf( 2, \"[cage] (Levada) holdback shared: [%p,%p) for the allocator, [%p,%p) for the system (request 0x%lx)\\n\",\n"
+     "                 (void *)lo, (void *)mid, (void *)mid, (void *)hi, (unsigned long)want );\n"
+     "        return 1;\n"
+     "    }\n"
+     "    mmap_add_reserved_area( (void *)lo, hi - lo );\n    ios_cage_holdback_live = 0;\n"),
+    # Seen on an iPad Air (M2): without these lines the 48 GB are refused and no window comes; with them it opens one.
+    (APP + "GameRecommendations.swift", "ALL PASSENGERS BUCKLE UP: its settings",
+     "    /// SpaceEngine (Steam 314650, system\\SpaceEngine.exe, OpenGL). (spaceengine-list, Dec 21 2026)",
+     "    /// (Levada) ALL PASSENGERS BUCKLE UP and its demo: see mecchaChameleon.\n"
+     "    static let allPassengersBuckleUp = GameRecommendation(\n"
+     "        id: \"all-passengers-buckle-up\", title: \"ALL PASSENGERS BUCKLE UP\", version: 1,\n"
+     "        config: \"\"\"\n"
+     "        # Recommended settings for ALL PASSENGERS BUCKLE UP.\n"
+     "        # Reset to Recommended, at the bottom of the game's settings, brings them back.\n"
+     "        env.MADEIRA_EC_HOOK_TRACE = 0\n"
+     "        jumbo-mb = 49152\n"
+     "        jumbo-first = 1\n"
+     "        arena-mb = 4096\n"
+     "        \"\"\")\n\n"
+     "    /// SpaceEngine (Steam 314650, system\\SpaceEngine.exe, OpenGL). (spaceengine-list, Dec 21 2026)"),
+    (APP + "GameRecommendations.swift", "ALL PASSENGERS BUCKLE UP: in the list",
+     "                   programs: [\"penguinhotel-win64-shipping.exe\"], steamPrograms: [], list: mecchaChameleon),\n",
+     "                   programs: [\"penguinhotel-win64-shipping.exe\"], steamPrograms: [], list: mecchaChameleon),\n"
+     "        SteamTitle(appIDs: [5734740, 5303060], folders: [\"all passengers buckle up demo\"],   // (Levada)\n"
+     "                   programs: [\"trashjet-win64-shipping.exe\"], steamPrograms: [], list: allPassengersBuckleUp),\n"),
     (APP + "TouchControlPresets.swift", "the touch layout row in the app's language",
      """(entry.controls?.isEmpty == false ? "This game's own" : "None"))""",
      """(entry.controls?.isEmpty == false ? L("This game's own") : L("None")))"""),
