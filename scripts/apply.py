@@ -13,6 +13,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 APP = "app/Madeira/"
 PROJECT = "app/Madeira.xcodeproj/project.pbxproj"
 
+WINDOWS = "build/windows-runtime/"
+
 # (file, what it is for, old, new)
 EDITS = [
     (APP + "FluxLook.swift", "the shell's switch",
@@ -73,6 +75,12 @@ EDITS = [
      '\t\t\t\tSWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";\n\t\t\t\t"SWIFT_ACTIVE_COMPILATION_CONDITIONS[sdk=iphoneos27*]" = "$(inherited) DEBUG LEVADA_SDK_27";\n\t\t\t\tSWIFT_OPTIMIZATION_LEVEL = "-Onone";\n\t\t\t};\n\t\t\tname = Debug;\n\t\t};\n\t\tA8000002 /* Release */'),
     (APP + "Info.plist", "the app's name", "\t<key>CFBundleDisplayName</key>\n\t<string>Madeira</string>\n",
      "\t<key>CFBundleDisplayName</key>\n\t<string>Levada</string>\n"),
+    # DXMT's source has an nvngx.dll that answers a game's DLSS calls with MetalFX's temporal scaler (Direct3D 11). Madeira
+    # does not build it. It loads only for a game with "Report an NVIDIA GPU" on; NVIDIA's own library asks for either name.
+    (WINDOWS + "build.sh", "DLSS through MetalFX: build it", " -Denable_nvapi=true ", " -Denable_nvapi=true -Denable_nvngx=true "),
+    (WINDOWS + "build.sh", "DLSS through MetalFX: ship it", " 'nvapi/nvapi64.dll:nvapi64.dll'; do\n",
+     " 'nvapi/nvapi64.dll:nvapi64.dll' \\\n                    'nvngx/nvngx.dll:nvngx.dll' 'nvngx/nvngx.dll:_nvngx.dll'; do\n"),
+    (WINDOWS + "targets.py", "DLSS through MetalFX: whose files they are", "'winemetal.dll', 'nvapi64.dll'}", "'winemetal.dll', 'nvapi64.dll', 'nvngx.dll', '_nvngx.dll'}"),
     (PROJECT, "Traditional Chinese", '\t\t\t\t"zh-Hans",\n\t\t\t);\n', '\t\t\t\t"zh-Hans",\n\t\t\t\t"zh-Hant",\n\t\t\t);\n'),
 ]
 

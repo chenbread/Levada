@@ -20,6 +20,8 @@
 | 遊戲庫：已安裝／未安裝／收藏篩選、排序、搜尋（含中文與全形字） | Levada |
 | Steam 官方 Big Picture（Valve 自己的介面，在 Windows 桌面裡執行） | Madeira，首頁最下方有按鈕 |
 | 效能模式、引擎切換、當機保護 | Levada |
+| 補幀（三種） | 功能來自 Madeira，Levada 加上首頁選單與自動設定 |
+| DLSS 轉 MetalFX（實驗性，限 Direct3D 11） | 程式碼來自 DXMT，Madeira 沒有編入，Levada 把它編入並加上開關 |
 | 繁體中文（整個 App 共 1500 多條） | 由 Madeira 的簡體中文轉換，再調整成台灣用語 |
 
 ### 效能模式
@@ -34,6 +36,22 @@
 | 省電 | 1144×800，MetalFX 2×，30 FPS | 1144×800，MetalFX 2×，30 FPS | 1144×800，MetalFX 2×，30 FPS | 1144×800，MetalFX 2×，30 FPS |
 
 這些是依晶片世代給的起始值，不是實測結果。M1 也能用，但 Levada 針對 M2 以上調校。
+
+### 畫面增強
+
+首頁的「畫面增強」可替每款遊戲選補幀方式，一次只能用一種。iPad 不支援的選項不會出現。
+
+| 補幀 | 做法 | 代價 |
+|---|---|---|
+| MetalFX（2 倍） | Apple MetalFX 依前後兩張畫面算出中間畫面 | 會忽略 FPS 上限，介面文字與物體邊緣可能有殘影 |
+| AI（30 → 60） | iOS 26 的影片補幀模型 | 只接受約 720p，所以會自動降低解析度並關閉 MetalFX 放大 |
+| Lossless Scaling（2 倍） | 你在 Steam 購買的 Lossless Scaling | 要先在「設定 → 顯示與圖形」完成設定，選項才會出現 |
+
+補幀讓畫面看起來更順，但操作延遲會增加，也更耗電。遊戲本身低於 30 FPS 時效果通常不好。
+
+**DLSS 轉 MetalFX：** 開啟後，遊戲會以為有 NVIDIA 顯示卡，再到遊戲的畫面設定開 DLSS，實際由 MetalFX 放大。只支援 64 位元的 Direct3D 11 遊戲，不含 DLSS 補幀與光線重建。遊戲因此出問題時，關掉即可。
+
+沒有光線追蹤：Madeira 的 Direct3D 12 沒有實作 DXR。
 
 ### 引擎
 

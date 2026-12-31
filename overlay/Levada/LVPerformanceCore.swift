@@ -147,6 +147,35 @@ enum LVPlanner {
     }
 }
 
+/// Pictures added between the game's own. Madeira has three ways to make them; a game uses one at a time.
+enum LVFrames: String, CaseIterable, Codable, Identifiable {
+    /// `metalFX`: MetalFX's interpolator, at any size. `smart`: iOS's video model, up to 1280 x 720. `lossless`: the
+    /// player's own copy of Lossless Scaling.
+    case off, metalFX, smart, lossless
+    var id: String { rawValue }
+
+    /// The next choice for the controller's button.
+    static func next(after current: LVFrames, in choices: [LVFrames]) -> LVFrames {
+        guard let i = choices.firstIndex(of: current) else { return choices.first ?? .off }
+        return choices[(i + 1) % choices.count]
+    }
+}
+
+extension LVPlanner {
+    /// What `smart` needs: iOS takes the picture that goes to the screen, so MetalFX's enlargement has to be off and the
+    /// game's own size inside 1280 x 720. 30 from the game, shown as 60.
+    static func smartPlan(on device: LVDevice) -> LVPlan {
+        let most = (width: 1280, height: 720)
+        var size = shape(width: device.width, height: device.height, pixels: most.width * most.height)
+        if size.width > most.width || size.height > most.height {
+            let aspect = Double(size.width) / Double(size.height)
+            let height = min(Double(most.height), Double(most.width) / aspect)
+            size = (Int(height * aspect / 8) * 8, Int(height / 8) * 8)
+        }
+        return LVPlan(width: size.width, height: size.height, metalFX: nil, fpsMode: 3)
+    }
+}
+
 /// How many of Madeira's optional engine switches a launch gets.
 enum LVEngine: String, CaseIterable, Codable, Identifiable {
     /// Madeira exactly as its authors ship it.

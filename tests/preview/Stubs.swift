@@ -16,6 +16,27 @@ enum ResolutionChoices {
 final class LogStore { static let shared = LogStore(); func log(_ text: String) { print(text) } }
 struct GameProfile { let windowsPath: String; var text: String { "" } }
 
+enum VideoFrames {
+    static var enabled: Bool { true }
+    static func shown(_ own: Int?) -> Int { own ?? 0 }
+    static func kept(_ choice: Int) -> Int? { choice > 0 ? choice : nil }
+}
+enum LosslessScaling {
+    static var enabled: Bool { true }
+    static func shown(_ own: Int?) -> Int? { own }
+    static func kept(_ choice: Int?) -> Int? { choice }
+}
+@MainActor final class LosslessSetupModel: ObservableObject {
+    static let shared = LosslessSetupModel()
+    struct Setup { var usable = true }
+    @Published var setup = Setup()
+    func refresh() {}
+}
+enum LibraryPrefs {
+    static func nvidia(_ windowsPath: String) -> Bool { false }
+    static func setNvidia(_ on: Bool, for windowsPath: String) {}
+}
+
 struct LibraryEntry: Identifiable {
     var id = UUID()
     var title: String
@@ -24,6 +45,7 @@ struct LibraryEntry: Identifiable {
     var coverFile: String?
     var desktop: Bool?, bigPicture: Bool?
     var resolution = "1144x800", metalFXUpscale: Double? = 2, fpsMode = 1
+    var frameGeneration: Bool?, videoFrames: Int?, losslessScaling: Int?
     var windowsPath: String { "C:\\Games\\\(title).exe" }
     var gameConfigText: String? { nil }
     var runsOnWineLinux: Bool { false }

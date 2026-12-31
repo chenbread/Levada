@@ -49,5 +49,17 @@
  "Try Turbo again": {"zh-Hant": "再試一次加速", "zh-Hans": "再试一次加速"},
  "Turbo (experimental)": {"zh-Hant": "加速（實驗性）", "zh-Hans": "加速（实验性）"},
  "Warm": {"zh-Hant": "微溫", "zh-Hans": "微温"},
- "Your Steam library, on iPad": {"zh-Hant": "你的 Steam 遊戲庫，就在 iPad 上", "zh-Hans": "你的 Steam 游戏库，就在 iPad 上"}
+ "Your Steam library, on iPad": {"zh-Hant": "你的 Steam 遊戲庫，就在 iPad 上", "zh-Hans": "你的 Steam 游戏库，就在 iPad 上"},
+ "Added frames": {"zh-Hant": "補幀", "zh-Hans": "补帧"},
+ "No added frames": {"zh-Hant": "不補幀", "zh-Hans": "不补帧"},
+ "MetalFX frames, 2×": {"zh-Hant": "MetalFX 補幀（2 倍）", "zh-Hans": "MetalFX 补帧（2 倍）"},
+ "AI frames, 30 → 60": {"zh-Hant": "AI 補幀（30 → 60）", "zh-Hans": "AI 补帧（30 → 60）"},
+ "Lossless Scaling, 2×": {"zh-Hant": "Lossless Scaling（2 倍）", "zh-Hans": "Lossless Scaling（2 倍）"},
+ "Only what the game draws": {"zh-Hant": "只顯示遊戲自己畫的畫面", "zh-Hans": "只显示游戏自己画的画面"},
+ "Any resolution. Ignores the FPS limit.": {"zh-Hant": "任何解析度都能用，會忽略 FPS 上限", "zh-Hans": "任何分辨率都能用，会忽略 FPS 上限"},
+ "Lowers the resolution to 720p or less": {"zh-Hant": "解析度會降到 720p 以下", "zh-Hans": "分辨率会降到 720p 以下"},
+ "Your own copy from Steam": {"zh-Hant": "使用你在 Steam 購買的版本", "zh-Hans": "使用你在 Steam 购买的版本"},
+ "DLSS through MetalFX (experimental)": {"zh-Hant": "DLSS 轉 MetalFX（實驗性）", "zh-Hans": "DLSS 转 MetalFX（实验性）"},
+ "Direct3D 11 games. Then turn DLSS on in the game.": {"zh-Hant": "限 Direct3D 11 遊戲，開啟後再到遊戲內開 DLSS", "zh-Hans": "限 Direct3D 11 游戏，开启后再到游戏内开 DLSS"},
+ "Picture": {"zh-Hant": "畫面增強", "zh-Hans": "画面增强"}
 }

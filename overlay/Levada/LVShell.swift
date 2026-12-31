@@ -335,7 +335,10 @@ private struct LVHero: View {
     }
 
     @ViewBuilder private var others: some View {
-        if LVProfiles.available(for: game.entry) { LVModeButton(entry: game.entry) }
+        if LVProfiles.available(for: game.entry) {
+            LVModeButton(entry: game.entry)
+            LVPictureButton(entry: game.entry).id(game.id)
+        }
         LibraryHomePill(id: "lv-hero-page", title: L("Game Page"), symbol: "info.circle") { actions.page(game.entry) }
         let pinned = pins.pinned(game.id)
         LibraryHomeRound(id: "lv-hero-pin", symbol: pinned ? "star.fill" : "star",
@@ -372,6 +375,47 @@ struct LVModeButton: View {
         .padItem("lv-hero-mode", capsule: true) {
             LVProfiles.apply(mode.map { padNext(LVMode.allCases, after: $0) } ?? .balanced, to: entry)
         }
+    }
+}
+
+/// Added frames, and DLSS through MetalFX: a menu for touch, the next kind of added frames for the controller's A.
+struct LVPictureButton: View {
+    let entry: LibraryEntry
+    @ObservedObject private var lossless = LosslessSetupModel.shared
+    @State private var dlss = false
+
+    var body: some View {
+        let frames = LVProfiles.frames(of: entry)
+        let choices = LVProfiles.frameChoices
+        Menu {
+            Section(L("Added frames")) {
+                ForEach(choices) { item in
+                    Button { LVProfiles.apply(item, to: entry) } label: {
+                        Label { Text(item.title); Text(item.note) } icon: { if item == frames { Image(systemName: "checkmark") } }
+                    }
+                }
+            }
+            Section {
+                Toggle(isOn: Binding(get: { dlss }, set: { dlss = $0; LibraryPrefs.setNvidia($0, for: entry.windowsPath) })) {
+                    Text(L("DLSS through MetalFX (experimental)"))
+                    Text(L("Direct3D 11 games. Then turn DLSS on in the game."))
+                }
+            }
+        } label: {
+            HStack(spacing: 8) {
+                Image(systemName: "wand.and.stars")
+                Text(L("Picture")).lineLimit(1)
+                if frames != .off || dlss { Circle().fill(LVStyle.accent).frame(width: 8, height: 8) }
+            }
+            .fontWeight(.semibold).foregroundStyle(.white)
+            .padding(.horizontal, 20).frame(minHeight: 50)
+            .modifier(LibraryHomePanel(shape: Capsule()))
+            .contentShape(Capsule())
+        }
+        .accessibilityLabel(L("Picture"))
+        .accessibilityValue(frames.title)
+        .padItem("lv-hero-picture", capsule: true) { LVProfiles.apply(LVFrames.next(after: frames, in: choices), to: entry) }
+        .onAppear { lossless.refresh(); dlss = LibraryPrefs.nvidia(entry.windowsPath) }
     }
 }
 

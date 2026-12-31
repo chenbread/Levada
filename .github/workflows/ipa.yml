@@ -199,6 +199,13 @@ jobs:
         run: sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"
       - id: sdk
         run: bash tools/build/ci-input-key.sh
+      # Levada's change to the Windows DLLs (DLSS through MetalFX). It counts in the component's key, here and in the app job.
+      - if: matrix.component == 'windows'
+        uses: actions/checkout@v4
+        with:
+          path: levada
+      - if: matrix.component == 'windows'
+        run: python3 levada/scripts/apply.py .
       - id: key
         run: python3 tools/build/runtime-components.py key '${{ matrix.component }}' >> "$GITHUB_OUTPUT"
       - uses: actions/cache@v4

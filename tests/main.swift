@@ -79,6 +79,17 @@ g.forgive(path)
 expect(g.engine(for: path, wanted: .turbo) == .turbo && g.demotedPaths.isEmpty, "try again")
 
 // MARK: library
+// Added frames
+for (w, h) in [(2388, 1668), (2420, 1668), (2732, 2048), (2752, 2064), (2360, 1640), (2266, 1488), (1920, 1080), (3440, 1440), (0, 0)] {
+    let plan = LVPlanner.smartPlan(on: LVDevice(chip: .m(2), memoryGB: 8, maxHz: 120, width: w, height: h))
+    expect(plan.outputWidth <= 1280 && plan.outputHeight <= 720 && plan.metalFX == nil && plan.fps == 30, "smart fits 720p on \(w)x\(h): \(plan.resolution)")
+    expect(plan.width % 8 == 0 && plan.height % 8 == 0 && plan.width * plan.height > 1280 * 720 / 2, "smart size on \(w)x\(h): \(plan.resolution)")
+    if w > 0 { expect(abs(Double(plan.width) / Double(plan.height) - Double(w) / Double(h)) < 0.03, "smart shape on \(w)x\(h): \(plan.resolution)") }
+    print("smart \(w)x\(h): \(plan.resolution)")
+}
+expect(LVFrames.next(after: .off, in: [.off, .smart]) == .smart && LVFrames.next(after: .smart, in: [.off, .smart]) == .off, "next added frames")
+expect(LVFrames.next(after: .lossless, in: [.off, .smart]) == .off && LVFrames.next(after: .off, in: []) == .off, "a choice this iPad lost")
+
 let day = Date(timeIntervalSince1970: 1_000_000)
 let cards = [
     LVCard(id: "steam:1", title: "Baldur’s Gate® 3", steamID: 1, installed: true, played: day, minutes: 90, bytes: 5),

@@ -7,6 +7,9 @@
 
 import Combine
 import Metal
+#if canImport(MetalFX) && !targetEnvironment(simulator)
+import MetalFX
+#endif
 import SwiftUI
 import UIKit
 
@@ -88,22 +91,83 @@ enum LVLaunch {
 
     static func apply(_ mode: LVMode, to entry: LibraryEntry) {
         let plan = LVPlanner.plan(mode, on: .current)
+        edit(entry) {
+            put(plan, on: &$0)
+            // A mode's picture is larger than iOS's video model takes.
+            if frames(of: $0) == .smart { put(.off, on: &$0) }
+        }
+        LogStore.shared.log("[Levada] \(entry.title): \(mode.rawValue) = \(plan.resolution) x\(plan.metalFX ?? 1) \(plan.fps) fps")
+    }
+
+    static func frames(of entry: LibraryEntry) -> LVFrames {
+        if entry.frameGeneration == true { return .metalFX }
+        if LosslessScaling.enabled, LosslessScaling.shown(entry.losslessScaling) != nil { return .lossless }
+        return VideoFrames.enabled && VideoFrames.shown(entry.videoFrames) > 0 ? .smart : .off
+    }
+
+    /// What this iPad can do; Lossless Scaling once it is set up in Settings.
+    static var frameChoices: [LVFrames] {
+        LVFrames.allCases.filter {
+            switch $0 {
+            case .off: return true
+            case .metalFX: return interpolates
+            case .smart: return VideoFrames.enabled
+            case .lossless: return LosslessScaling.enabled && LosslessSetupModel.shared.setup.usable
+            }
+        }
+    }
+    private static let interpolates: Bool = {
+        #if canImport(MetalFX) && !targetEnvironment(simulator)
+        if #available(iOS 26.0, *), let device = MTLCreateSystemDefaultDevice() { return MTLFXFrameInterpolatorDescriptor.supportsDevice(device) }
+        #endif
+        return false
+    }()
+
+    static func apply(_ frames: LVFrames, to entry: LibraryEntry) {
+        edit(entry) {
+            let before = Self.frames(of: $0)
+            put(frames, on: &$0)
+            if frames == .smart { put(LVPlanner.smartPlan(on: .current), on: &$0) }
+            // The small picture was for the video model only.
+            else if before == .smart { put(LVPlanner.plan(.smooth, on: .current), on: &$0) }
+        }
+        LogStore.shared.log("[Levada] \(entry.title): added frames = \(frames.rawValue)")
+    }
+
+    private static func put(_ plan: LVPlan, on entry: inout LibraryEntry) {
+        entry.resolution = plan.resolution
+        entry.metalFXUpscale = plan.metalFX
+        entry.fpsMode = plan.fpsMode
+    }
+
+    /// One at a time, as Game details keeps them.
+    private static func put(_ frames: LVFrames, on entry: inout LibraryEntry) {
+        entry.frameGeneration = frames == .metalFX ? true : nil
+        entry.videoFrames = VideoFrames.kept(frames == .smart ? 1 : 0)
+        entry.losslessScaling = LosslessScaling.kept(frames == .lossless ? 1 : nil)
+    }
+
+    private static func edit(_ entry: LibraryEntry, _ change: (inout LibraryEntry) -> Void) {
         let model = LibraryModel.shared
         func stored() -> LibraryEntry? {
             model.entries.first { $0.id == entry.id || (entry.steamAppID != nil && $0.steamAppID == entry.steamAppID) }
         }
-        func put(_ entry: LibraryEntry) -> LibraryEntry {
-            var entry = entry
-            entry.resolution = plan.resolution
-            entry.metalFXUpscale = plan.metalFX
-            entry.fpsMode = plan.fpsMode
-            return entry
+        func picture(_ e: LibraryEntry) -> [String] {
+            [e.resolution, "\(e.metalFXUpscale ?? 1)", "\(e.fpsMode)", "\(e.frameGeneration == true)", "\(e.videoFrames ?? -1)", "\(e.losslessScaling ?? -1)"]
         }
-        model.save(put(stored() ?? entry))
+        var wanted = stored() ?? entry
+        change(&wanted)
+        model.save(wanted)
         // A game's first save also takes Madeira's recommended fields for it (GameRecommendations.prepare). The player just
-        // picked a mode, so those three are set again.
-        if let now = stored(), Self.mode(of: now) != mode { model.save(put(now)) }
-        LogStore.shared.log("[Levada] \(entry.title): \(mode.rawValue) = \(plan.resolution) x\(plan.metalFX ?? 1) \(plan.fps) fps")
+        // chose, so the picture's fields are set again.
+        guard var now = stored(), picture(now) != picture(wanted) else { return }
+        now.resolution = wanted.resolution
+        now.metalFXUpscale = wanted.metalFXUpscale
+        now.fpsMode = wanted.fpsMode
+        now.frameGeneration = wanted.frameGeneration
+        now.videoFrames = wanted.videoFrames
+        now.losslessScaling = wanted.losslessScaling
+        model.save(now)
     }
 }
 
@@ -122,6 +186,25 @@ extension LVMode {
         case .balanced: return "circle.lefthalf.filled"
         case .quality: return "sparkles"
         case .battery: return "leaf.fill"
+        }
+    }
+}
+
+extension LVFrames {
+    var title: String {
+        switch self {
+        case .off: return L("No added frames")
+        case .metalFX: return L("MetalFX frames, 2×")
+        case .smart: return L("AI frames, 30 → 60")
+        case .lossless: return L("Lossless Scaling, 2×")
+        }
+    }
+    var note: String {
+        switch self {
+        case .off: return L("Only what the game draws")
+        case .metalFX: return L("Any resolution. Ignores the FPS limit.")
+        case .smart: return L("Lowers the resolution to 720p or less")
+        case .lossless: return L("Your own copy from Steam")
         }
     }
 }
