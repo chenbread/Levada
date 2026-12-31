@@ -16,3 +16,16 @@ jobs:
       - run: python3 tests/check-apply.py
       - run: tests/run.sh
       - run: scripts/typecheck.sh
+  preview:
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: scripts/fetch-upstream.sh && python3 scripts/apply.py
+      - run: tests/preview/run.sh shots
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: shots
+      - name: The pictures, as text in the log
+        run: for f in shots/*.jpg; do echo "@@$f"; base64 -b 150 -i "$f" | sed 's/^/@/'; done
