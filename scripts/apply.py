@@ -33,6 +33,10 @@ EDITS = [
      "                else if lookTab == .library, LibraryHome.on, LibraryHomeModel.shared.section != .home { LibraryHomeModel.shared.section = .home }\n",
      "                else if lookTab == .library, LibraryHome.on, LibraryHomeModel.shared.section != .home { LibraryHomeModel.shared.section = .home }\n"
      "                else if lookTab == .library { LVShellModel.back() }   // (Levada)\n"),
+    # Madeira writes this file for its own Big Picture entry; picked by hand it starts without that entry's settings and fails.
+    (APP + "Library.swift", "Add Game does not list Big Picture's own start file",
+     "LibraryModel.programExtensions.contains($0.pathExtension.lowercased())) && LibraryModel.relativeToDrive($0) != nil }\n",
+     "LibraryModel.programExtensions.contains($0.pathExtension.lowercased())) && LibraryModel.relativeToDrive($0) != nil && $0.lastPathComponent != \"big-picture.bat\" }   // (Levada)\n"),
     (APP + "AutoTune.swift", "how a run ended",
      "ending: AutoTuneCore.Ending) {\n        guard enabled, let windowsPath, !windowsPath.isEmpty, let url = logURL else { return }\n",
      "ending: AutoTuneCore.Ending) {\n        LVLaunch.ended(windowsPath, title: title, bad: ending != .played)   // (Levada) with fixes off too\n"

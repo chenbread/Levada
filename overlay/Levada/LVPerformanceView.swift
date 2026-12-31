@@ -49,9 +49,8 @@ struct LVPerformanceView: View {
                     Picker(L("Engine"), selection: $engine) {
                         ForEach(LVEngine.allCases) { Text($0.title).tag($0.rawValue) }
                     }
-                    .pickerStyle(.inline).labelsHidden()
                     .padPicker("lv-engine", $engine, LVEngine.allCases.map(\.rawValue))
-                } header: { Text(L("Engine")) } footer: {
+                } footer: {
                     Text(L("Stable keeps housekeeping threads off the fast cores. Turbo also turns on Madeira's experimental speed switches; a game that stops by itself with Turbo goes back to Stable. Applies from the next launch."))
                 }
                 if !held.isEmpty {
