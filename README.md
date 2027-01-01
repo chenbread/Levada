@@ -1,6 +1,6 @@
 # Levada
 
-*Levada 是馬德拉島（Madeira）上的引水道。*
+
 
 在 iPad 上玩你自己的 Steam 遊戲。Levada 是 [Madeira](https://github.com/willfaust/madeira) 的改版：遊戲仍由 Madeira 的 Wine、FEX、DXMT 執行，Levada 加上 Big Picture 全螢幕介面、依晶片調整的效能模式，以及當機後自動退回的保護。
 
