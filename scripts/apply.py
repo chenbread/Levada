@@ -112,6 +112,17 @@ EDITS = [
      "        return 1;\n"
      "    }\n"
      "    mmap_add_reserved_area( (void *)lo, hi - lo );\n    ios_cage_holdback_live = 0;\n"),
+    # Waiting for Wine to run out was too late: Metal, which shares the rest with it, can run out first. It then hands out a buffer
+    # at address 0, and the GPU hangs. Such a game's own 48 GB are the sign, and they come before its first picture.
+    # Not for a smaller hold: Red Dead Redemption 2 takes 9 GB this way, and its sign-in window needs the spare 8 GB whole.
+    ("build/ntdll-unix/virtual_ios.c", "the spare 8 GB: shared as soon as a game has its 48 GB",
+     "                        if (!st3)\n                        {\n                            *ret = pick2;\n                            *size_ptr = csz;\n",
+     "                        if (!st3)\n                        {\n"
+     "                            sigset_t sigset;   /* (Levada) */\n"
+     "                            server_enter_uninterrupted_section( &virtual_mutex, &sigset );\n"
+     "                            if (csz >= 0x800000000ULL) ios_cage_release_on_exhaustion( NULL, (void *)host_addr_space_limit, 0 );\n"
+     "                            server_leave_uninterrupted_section( &virtual_mutex, &sigset );\n"
+     "                            *ret = pick2;\n                            *size_ptr = csz;\n"),
     # Seen on an iPad Air (M2): without these lines the 48 GB are refused and no window comes; with them it opens one.
     (APP + "GameRecommendations.swift", "ALL PASSENGERS BUCKLE UP: its settings",
      "    /// SpaceEngine (Steam 314650, system\\SpaceEngine.exe, OpenGL). (spaceengine-list, Dec 21 2026)",

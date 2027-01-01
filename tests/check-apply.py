@@ -59,11 +59,11 @@ static int try( size_t want ) {   /* 0: refused, 1: half, 2: all */
     return half ? 1 : all ? 2 : r ? 9 : 0;
 }
 int main(void) { int off = try( 0x1768000 ); setenv( "MADEIRA_CAGE_RELEASE", "1", 1 );
-    printf( "%d %d %d %d", off, try( 0x1768000 ), try( 0x180000000ULL ), try( 0x300000000ULL ) ); return 0; }
+    printf( "%d %d %d %d %d", off, try( 0 ), try( 0x1768000 ), try( 0x180000000ULL ), try( 0x300000000ULL ) ); return 0; }
 """)
     subprocess.run(["cc", "-w", "-o", f"{tmp}/share", str(source)], check=True)
     ran = subprocess.run([f"{tmp}/share"], capture_output=True, text=True)
-    check(ran.stdout == "0 1 2 0", f"the spare 8 GB: {ran.stdout!r}, {ran.returncode}")
+    check(ran.stdout == "0 1 1 2 0", f"the spare 8 GB: {ran.stdout!r}, {ran.returncode}")
 
 # Every text Levada shows is in the catalog, in Traditional Chinese, with the same placeholders.
 table = json.loads((TREE / "app/Madeira/Localizable.xcstrings").read_text("utf-8"))["strings"]
