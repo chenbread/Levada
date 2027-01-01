@@ -105,6 +105,8 @@ struct SteamPlaytime: Equatable { var minutes: Int, lastPlayed: Int }
     @Published var playtime: [Int: SteamPlaytime] = [1: .init(minutes: 1275, lastPlayed: 0), 100: .init(minutes: 90, lastPlayed: 0), 101: .init(minutes: 80, lastPlayed: 0), 102: .init(minutes: 70, lastPlayed: 0)]
     @Published var downloads: [Int: Download] = [100: .init(state: .active), 101: .init(state: .queued), 102: .init(state: .paused)]
     var listed: [SteamOwnedGame] { owned }
+    func game(_ id: Int) -> SteamOwnedGame? { owned.first { $0.id == id } }
+    func addFreeGame(_ text: String) async -> String { text }
 }
 enum SteamSignIn { static let accountName: String? = "player_one" }
 struct SteamSignInView: View { var body: some View { Text("sign in") } }

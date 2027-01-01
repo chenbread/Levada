@@ -20,6 +20,19 @@ struct LVCard: Identifiable, Equatable {
     var bytes: UInt64?
 }
 
+/// Free games on Steam that ran in Madeira's own test list (run-status.json, 2026-12-28): the first four on an iPad.
+enum LVFree {
+    static let games: [(id: Int, title: String)] = [
+        (1289310, "Helltaker"), (2134320, "ENA: Dream BBQ"), (11020, "TrackMania Nations Forever"), (223710, "Cry of Fear"),
+        (1625450, "Muck"), (2709570, "Supermarket Together"), (1396240, "Contraband Police: Prologue"), (440, "Team Fortress 2"),
+    ]
+    /// The ones the account does not have yet.
+    static func cards(without library: [LVCard]) -> [LVCard] {
+        let have = Set(library.compactMap(\.steamID))
+        return games.filter { !have.contains($0.id) }.map { LVCard(id: "steam:\($0.id)", title: $0.title, steamID: $0.id, installed: false) }
+    }
+}
+
 enum LVFilter: String, CaseIterable, Identifiable {
     case all, installed, notInstalled, favorites
     var id: String { rawValue }

@@ -26,6 +26,9 @@ struct LVShell: View {
     @State private var storeGame: StoreGame?
     @State private var signingIn = false
     @State private var tuning = false
+    @State private var freeGame: LVCard?
+    @State private var freeAnswer: String?
+    @State private var claiming = false
 
     struct StoreGame: Identifiable { let id: Int }
 
@@ -69,11 +72,38 @@ struct LVShell: View {
         }
         .sheet(isPresented: $signingIn) { SteamSignInView().padSheet() }
         .sheet(isPresented: $tuning) { LVPerformanceView().padSheet() }
+        .alert(L("Add this free game?"), isPresented: Binding(get: { freeGame != nil }, set: { if !$0 { freeGame = nil } }), presenting: freeGame) { card in
+            Button(L("Add")) { claim(card) }
+            Button(L("Cancel"), role: .cancel) {}
+        } message: { card in
+            Text(String(format: L("%@ is free on Steam. It is added to your Steam account, then you can install it."), card.title))
+        }
+        .alert(L("Add a Free Game"), isPresented: Binding(get: { freeAnswer != nil }, set: { if !$0 { freeAnswer = nil } })) {
+            Button(L("OK"), role: .cancel) {}
+        } message: { Text(freeAnswer ?? "") }
+        .overlay { if claiming { ProgressView(L("Adding…")).padding(24).background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16)) } }
+    }
+
+    /// A free game the account does not have: Steam adds it, then its sheet with Install opens.
+    private func claim(_ card: LVCard) {
+        guard let id = card.steamID, !claiming else { return }
+        claiming = true
+        Task { @MainActor in
+            let answer = await SteamOwnedLibrary.shared.addFreeGame(String(id))
+            // The question closes first: an alert or a sheet shown while it does is dropped.
+            try? await Task.sleep(for: .milliseconds(500))
+            claiming = false
+            if SteamOwnedLibrary.shared.game(id) != nil { storeGame = StoreGame(id: id) } else { freeAnswer = answer }
+        }
     }
 
     private var actions: LVActions {
         LVActions(open: { card in
-            if let game = games.ready[card.id] { open(game.entry) } else if let id = card.steamID { storeGame = StoreGame(id: id) }
+            if let game = games.ready[card.id] { open(game.entry) }
+            else if let id = card.steamID {
+                if games.cards.contains(where: { $0.id == card.id }) { storeGame = StoreGame(id: id) }
+                else if SteamOwnedLibrary.shared.signedIn { freeGame = card } else { signingIn = true }
+            }
         }, play: { play($0) }, page: { open($0) }, feature: { featuredID = $0 }, featured: featured?.id,
            signIn: { signingIn = true }, add: add, tab: tab, tune: { tuning = true })
     }
@@ -251,6 +281,7 @@ private struct LVHomePage: View {
         row("played", L("Jump back in"), all.filter(\.installed))
         row("favorites", L("Favorites"), LVLibrary.query(all, filter: .favorites, sort: .name, search: "", favorites: Set(pins.ids)))
         row("install", L("Ready to install"), LVLibrary.query(all, filter: .notInstalled, sort: .playtime, search: "", favorites: []))
+        if SteamOwnedLibrary.enabled { row("free", L("Free games"), LVFree.cards(without: all)) }
         return rows
     }
 

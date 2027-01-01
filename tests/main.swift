@@ -111,6 +111,8 @@ expect(ids(.favorites, .name, "", ["steam:4"]) == ["steam:4"], "favorites")
 expect(ids(.all, .recent).prefix(2) == ["entry:3", "steam:1"], "recent")
 expect(ids(.all, .playtime).first == "steam:1" && ids(.all, .size).first == "steam:2", "playtime and size")
 expect(LVLibrary.merge(installed: [cards[0]], owned: [LVCard(id: "steam:1", title: "x", steamID: 1, installed: false), cards[1]]).map(\.installed) == [true, false], "installed wins")
+expect(LVFree.cards(without: cards).count == LVFree.games.count && Set(LVFree.games.map(\.id)).count == LVFree.games.count, "free games")
+expect(!LVFree.cards(without: [LVCard(id: "steam:440", title: "x", steamID: 440, installed: false)]).contains { $0.id == "steam:440" }, "a free game the account has")
 expect(LVLibrary.columns(width: 1000, cover: 150, spacing: 20) == 6 && LVLibrary.columns(width: 100, cover: 150, spacing: 20) == 2, "columns")
 
 print("\(checks - failures)/\(checks) checks passed")

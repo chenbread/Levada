@@ -1,6 +1,8 @@
 {
  "%@ hours": {"zh-Hant": "%@ 小時", "zh-Hans": "%@ 小时"},
+ "%@ is free on Steam. It is added to your Steam account, then you can install it.": {"zh-Hant": "%@ 在 Steam 上是免費的。加入你的 Steam 帳號後就可以安裝。", "zh-Hans": "%@ 在 Steam 上是免费的。加入你的 Steam 账号后就可以安装。"},
  "AI frames, 30 → 60": {"zh-Hant": "AI 補幀（30 → 60）", "zh-Hans": "AI 补帧（30 → 60）"},
+ "Add this free game?": {"zh-Hant": "要加入這款免費遊戲嗎？", "zh-Hans": "要加入这款免费游戏吗？"},
  "Add to Favorites": {"zh-Hant": "加入收藏", "zh-Hans": "加入收藏"},
  "Added frames": {"zh-Hant": "補幀", "zh-Hans": "补帧"},
  "All games": {"zh-Hant": "全部遊戲", "zh-Hans": "全部游戏"},
@@ -15,6 +17,7 @@
  "Drag to move, pinch to resize, + to add": {"zh-Hant": "拖曳移動、雙指縮放、按 + 新增", "zh-Hans": "拖动移动、双指缩放、按 + 新增"},
  "Each game also has its own mode, beside Play. These are starting points for this chip, not measurements: if a game is slow, pick Smooth.": {"zh-Hant": "每款遊戲也有自己的模式，就在「開始」旁邊。這些是依晶片給的起始值，不是實測結果：遊戲跑不順時請選「流暢」。", "zh-Hans": "每款游戏也有自己的模式，就在“开始”旁边。这些是按芯片给出的起始值，不是实测结果：游戏不流畅时请选“流畅”。"},
  "Favorites": {"zh-Hant": "收藏", "zh-Hans": "收藏"},
+ "Free games": {"zh-Hant": "免費遊戲", "zh-Hans": "免费游戏"},
  "Held on Stable": {"zh-Hant": "已退回穩定模式", "zh-Hans": "已退回稳定模式"},
  "Home": {"zh-Hant": "首頁", "zh-Hans": "首页"},
  "Hot": {"zh-Hant": "偏熱", "zh-Hans": "较热"},
