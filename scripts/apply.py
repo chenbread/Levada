@@ -37,6 +37,12 @@ EDITS = [
     (APP + "Library.swift", "Add Game does not list Big Picture's own start file",
      "LibraryModel.programExtensions.contains($0.pathExtension.lowercased())) && LibraryModel.relativeToDrive($0) != nil }\n",
      "LibraryModel.programExtensions.contains($0.pathExtension.lowercased())) && LibraryModel.relativeToDrive($0) != nil && $0.lastPathComponent != \"big-picture.bat\" }   // (Levada)\n"),
+    # The ones added before that edit: each becomes the real Big Picture entry, which the home page's button opens.
+    (APP + "Library.swift", "a hand-made Big Picture entry",
+     "                entries = doc.entries\n",
+     "                entries = doc.entries.map { var entry = $0   // (Levada)\n"
+     "                    if entry.relativePath == \"big-picture.bat\", entry.bigPicture != true { entry.bigPicture = true; entry.launchMode = \"desktop\" }\n"
+     "                    return entry }\n"),
     (APP + "AutoTune.swift", "how a run ended",
      "ending: AutoTuneCore.Ending) {\n        guard enabled, let windowsPath, !windowsPath.isEmpty, let url = logURL else { return }\n",
      "ending: AutoTuneCore.Ending) {\n        LVLaunch.ended(windowsPath, title: title, bad: ending != .played)   // (Levada) with fixes off too\n"
