@@ -332,17 +332,18 @@ jobs:
           path: |
             toolchains/gnutls-ios
             build/gnutls-ios/obj/*.done
+      # FFmpeg and FreeType remember the folder they were built in, which carries the repository's name.
       - id: cache-ffmpeg
         uses: actions/cache@v4
         with:
-          key: plan19-${{ steps.sdk.outputs.key }}-ffmpeg-${{ hashFiles('build/ffmpeg/build.sh', 'build/ffmpeg/src/**') }}
+          key: plan19-${{ steps.sdk.outputs.key }}-ffmpeg-${{ github.repository }}-${{ hashFiles('build/ffmpeg/build.sh', 'build/ffmpeg/src/**') }}
           path: |
             toolchains/ffmpeg-ios
             build/ffmpeg/obj
       - id: cache-freetype
         uses: actions/cache@v4
         with:
-          key: plan19-${{ steps.sdk.outputs.key }}-freetype-${{ hashFiles('build/freetype-ios/build.sh', 'tools/build/build-freetype-ios.sh') }}
+          key: plan19-${{ steps.sdk.outputs.key }}-freetype-${{ github.repository }}-${{ hashFiles('build/freetype-ios/build.sh', 'tools/build/build-freetype-ios.sh') }}
           path: |
             build/freetype-ios/build
             research/freetype

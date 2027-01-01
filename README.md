@@ -75,7 +75,7 @@
 **BariStore／SideStore／AltStore：** 加入這個來源，就能直接安裝與更新：
 
 ```
-https://github.com/chenbread/frameforge/releases/latest/download/apps.json
+https://github.com/chenbread/Levada/releases/latest/download/apps.json
 ```
 
 維護者發佈新版：Build IPA 完成後，Actions → Release → Run workflow，填入該次執行的編號。

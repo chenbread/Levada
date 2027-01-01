@@ -1,5 +1,5 @@
 # Publishes the levada.ipa of a finished Build IPA run, with the source address BariStore, SideStore and AltStore add:
-# https://github.com/chenbread/frameforge/releases/latest/download/apps.json
+# https://github.com/chenbread/Levada/releases/latest/download/apps.json
 name: Release
 on:
   workflow_dispatch:

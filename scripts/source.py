@@ -13,7 +13,7 @@ import zipfile
 
 ICON = ("https://raw.githubusercontent.com/willfaust/madeira/7663830f65ff53692f8cdc972c0a254a3cda2813"
         "/app/Madeira/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png")
-REPO = "https://github.com/chenbread/frameforge"
+REPO = "https://github.com/chenbread/Levada"
 
 
 def entitlements(binary):
